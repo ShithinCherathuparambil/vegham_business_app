@@ -1,8 +1,0 @@
-<svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
-<line y1="3.1377" x2="8.7931" y2="3.1377" stroke="#FF751F" stroke-width="2"/>
-<circle cx="11.6379" cy="3.36207" r="2.36207" stroke="#FF751F" stroke-width="2"/>
-<line y1="-1" x2="8.7931" y2="-1" transform="matrix(-1 0 0 1 15 12.4141)" stroke="#FF751F" stroke-width="2"/>
-<circle cx="3.36207" cy="3.36207" r="2.36207" transform="matrix(-1 0 0 1 6.72412 8.27539)" stroke="#FF751F" stroke-width="2"/>
-<line y1="3.13672" x2="8.7931" y2="3.13672" stroke="#FF751F" stroke-width="2"/>
-<line y1="-1" x2="8.7931" y2="-1" transform="matrix(-1 0 0 1 15 12.4141)" stroke="#FF751F" stroke-width="2"/>
-</svg>

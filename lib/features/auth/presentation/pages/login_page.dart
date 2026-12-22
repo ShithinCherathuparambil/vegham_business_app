@@ -112,7 +112,7 @@ class _LoginPageState extends State<LoginPage> {
                               autofillHints: const [AutofillHints.email],
                               decoration: const InputDecoration(
                                 labelText: 'Email address',
-                                hintText: 'owner@vegham.test',
+                                hintText: 'Enter your email',
                               ),
                               validator: AppValidators.email,
                             ),
@@ -150,37 +150,6 @@ class _LoginPageState extends State<LoginPage> {
                             OutlinedButton(
                               onPressed: () => context.push('/register'),
                               child: const Text('Register New Shop'),
-                            ),
-                            const SizedBox(height: 24),
-                            Container(
-                              padding: const EdgeInsets.all(14),
-                              decoration: BoxDecoration(
-                                color: Theme.of(context).colorScheme.surface,
-                                borderRadius: BorderRadius.circular(14),
-                                border: Border.all(color: colors.outline),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'Demo Accounts',
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w700,
-                                      color: colors.muted,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 6),
-                                  const Text(
-                                    'Shop Owner: owner@vegham.com / Pass@1234',
-                                    style: TextStyle(fontSize: 12),
-                                  ),
-                                  const Text(
-                                    'Admin: admin@vegham.com / Pass@1234',
-                                    style: TextStyle(fontSize: 12),
-                                  ),
-                                ],
-                              ),
                             ),
                           ],
                         ),

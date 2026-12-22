@@ -179,8 +179,22 @@ class PaginatedShops {
   final bool hasMore;
 }
 
+class ZoneOption extends Equatable {
+  const ZoneOption({required this.number, required this.name});
+
+  final int number;
+  final String name;
+
+  String get displayLabel =>
+      name == 'Zone $number' ? name : 'Zone $number • $name';
+
+  @override
+  List<Object?> get props => [number, name];
+}
+
 abstract interface class ShopRepository {
   Future<List<String>> getShopCategories();
+  Future<List<ZoneOption>> getZones();
   Future<Shop?> getMyShop(String ownerId);
   Stream<Shop?> watchMyShop(String ownerId);
   Future<List<Shop>> getAllShopsForAdmin();

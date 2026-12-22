@@ -261,8 +261,19 @@ class _OverviewTab extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: AppColors.forest,
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [AppColors.forest, Color(0xFF0C3D2D)],
+              ),
               borderRadius: BorderRadius.circular(24),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.forest.withValues(alpha: 0.18),
+                  blurRadius: 18,
+                  offset: const Offset(0, 8),
+                ),
+              ],
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -325,11 +336,11 @@ class _OverviewTab extends StatelessWidget {
                     children: [
                       Expanded(
                         child: MetricTile(
-                          label: 'Total Products',
+                          label: 'Products',
                           value: '${state.totalCount}',
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: 10),
                       Expanded(
                         child: MetricTile(
                           label: 'Available',
@@ -337,10 +348,10 @@ class _OverviewTab extends StatelessWidget {
                           accent: colors.success,
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: 10),
                       Expanded(
                         child: MetricTile(
-                          label: 'Out of Stock',
+                          label: 'Unavailable',
                           value: '${state.outOfStockCount}',
                           accent: colors.error,
                         ),
@@ -1026,7 +1037,7 @@ class _ProfileTab extends StatelessWidget {
                                   ),
                                 ),
                                 StatusChip(
-                                  label: 'Shop: ${shop.status.label}',
+                                  label: shop.status.label,
                                   tone: StatusTone.success,
                                 ),
                               ],

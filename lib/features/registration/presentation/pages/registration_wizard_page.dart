@@ -206,6 +206,7 @@ class _RegistrationWizardViewState extends State<_RegistrationWizardView> {
                                 category: state.category,
                                 categories: state.shopCategories,
                                 zone: state.zone,
+                                zones: state.zones,
                               ),
                             _ => _Step3MediaGpsReview(state: state),
                           },
@@ -365,6 +366,7 @@ class _Step2ShopForm extends StatelessWidget {
     required this.category,
     required this.categories,
     required this.zone,
+    required this.zones,
   });
 
   final GlobalKey<FormState> formKey;
@@ -373,6 +375,7 @@ class _Step2ShopForm extends StatelessWidget {
   final String category;
   final List<String> categories;
   final DeliveryZone zone;
+  final List<ZoneOption> zones;
 
   @override
   Widget build(BuildContext context) {
@@ -413,8 +416,14 @@ class _Step2ShopForm extends StatelessWidget {
           DropdownButtonFormField<DeliveryZone>(
             initialValue: zone,
             decoration: const InputDecoration(labelText: 'Delivery zone'),
-            items: DeliveryZone.values
-                .map((z) => DropdownMenuItem(value: z, child: Text(z.label)))
+            items: (zones.isNotEmpty
+                    ? zones.where((z) => z.number >= 1 && z.number <= 6)
+                    : DeliveryZone.values
+                        .map((z) => ZoneOption(number: z.number, name: z.label)))
+                .map((z) => DropdownMenuItem(
+                      value: DeliveryZone.fromNumber(z.number),
+                      child: Text(z.displayLabel),
+                    ))
                 .toList(),
             onChanged: (v) {
               if (v != null) cubit.updateShop(zone: v);

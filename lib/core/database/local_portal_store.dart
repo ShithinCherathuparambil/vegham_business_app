@@ -297,6 +297,13 @@ class LocalPortalStore
   }
 
   @override
+  Future<List<ZoneOption>> getZones() async {
+    return DeliveryZone.values
+        .map((z) => ZoneOption(number: z.number, name: z.label))
+        .toList();
+  }
+
+  @override
   Future<Shop?> getMyShop(String ownerId) async {
     await init();
     final shops = _readList(_shopsKey);

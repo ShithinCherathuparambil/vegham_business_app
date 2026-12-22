@@ -16,6 +16,7 @@ class RegistrationState extends Equatable {
     this.shopName = '',
     this.category = '',
     this.shopCategories = const [],
+    this.zones = const [],
     this.address = '',
     this.zone = DeliveryZone.zone1,
     this.photoPath,
@@ -37,6 +38,7 @@ class RegistrationState extends Equatable {
   final String shopName;
   final String category;
   final List<String> shopCategories;
+  final List<ZoneOption> zones;
   final String address;
   final DeliveryZone zone;
   final String? photoPath;
@@ -67,6 +69,7 @@ class RegistrationState extends Equatable {
     String? shopName,
     String? category,
     List<String>? shopCategories,
+    List<ZoneOption>? zones,
     String? address,
     DeliveryZone? zone,
     String? photoPath,
@@ -91,6 +94,7 @@ class RegistrationState extends Equatable {
       shopName: shopName ?? this.shopName,
       category: category ?? this.category,
       shopCategories: shopCategories ?? this.shopCategories,
+      zones: zones ?? this.zones,
       address: address ?? this.address,
       zone: zone ?? this.zone,
       photoPath: clearPhoto ? null : (photoPath ?? this.photoPath),
@@ -115,6 +119,7 @@ class RegistrationState extends Equatable {
         shopName,
         category,
         shopCategories,
+        zones,
         address,
         zone,
         photoPath,
@@ -149,10 +154,13 @@ class RegistrationCubit extends Cubit<RegistrationState> {
   Future<void> loadShopCategories() async {
     try {
       final cats = await _shopRepository.getShopCategories();
-      if (cats.isEmpty) return;
+      final zones = await _shopRepository.getZones();
       emit(state.copyWith(
-        shopCategories: cats,
-        category: state.category.isEmpty ? cats.first : state.category,
+        shopCategories: cats.isNotEmpty ? cats : categories,
+        zones: zones,
+        category: state.category.isEmpty
+            ? (cats.isNotEmpty ? cats.first : categories.first)
+            : state.category,
       ));
     } catch (_) {
       emit(state.copyWith(
@@ -183,6 +191,7 @@ class RegistrationCubit extends Cubit<RegistrationState> {
     String? shopName,
     String? category,
     List<String>? shopCategories,
+    List<ZoneOption>? zones,
     String? address,
     DeliveryZone? zone,
   }) {

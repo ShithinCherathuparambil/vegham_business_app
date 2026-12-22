@@ -343,6 +343,31 @@ class RemotePortalStore
   }
 
   @override
+  Future<List<ZoneOption>> getZones() async {
+    try {
+      final res = await _dio.get<Map<String, dynamic>>('/zones');
+      final data = res.data?['data'];
+      final List<dynamic> list = data is Map<String, dynamic>
+          ? ((data['data'] ?? data['zones']) as List<dynamic>? ?? [])
+          : (data as List<dynamic>? ?? []);
+      final zones = list
+          .whereType<Map<String, dynamic>>()
+          .map((e) => ZoneOption(
+                number: (e['number'] as num?)?.toInt() ?? 1,
+                name: (e['name'] ?? '').toString(),
+              ))
+          .where((z) => z.name.isNotEmpty)
+          .toList();
+      if (zones.isNotEmpty) return zones;
+    } catch (_) {
+      // Fallback to DeliveryZone enum if /catalog?kind=zone is unavailable.
+    }
+    return DeliveryZone.values
+        .map((z) => ZoneOption(number: z.number, name: z.label))
+        .toList();
+  }
+
+  @override
   Future<Shop?> getMyShop(String ownerId) async {
     try {
       final res = await _dio.get<Map<String, dynamic>>(ApiEndpoints.ownerShop);

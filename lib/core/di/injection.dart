@@ -29,15 +29,11 @@ Future<void> configureDependencies() async {
     return;
   }
 
-  final defaultHost = Platform.isAndroid ? '10.0.2.2' : 'localhost';
   var baseUrl = defineUrl.isNotEmpty
       ? defineUrl
       : (envUrl != null && envUrl.isNotEmpty
           ? envUrl
-          : 'http://$defaultHost:8080/api/v1');
-  if (!Platform.isAndroid && baseUrl.contains('10.0.2.2')) {
-    baseUrl = baseUrl.replaceAll('10.0.2.2', 'localhost');
-  }
+          : 'https://vegham.129-154-247-216.sslip.io/api/v1');
 
   final remote = RemotePortalStore(
     baseUrl: baseUrl,

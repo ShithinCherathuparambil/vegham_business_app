@@ -33,16 +33,17 @@ class RemotePortalStore
     required String baseUrl,
     Dio? dio,
     FlutterSecureStorage? secureStorage,
-  })  : _storage = secureStorage ?? const FlutterSecureStorage(),
-        _dio = dio ??
-            Dio(
-              BaseOptions(
-                baseUrl: baseUrl,
-                connectTimeout: const Duration(seconds: 10),
-                receiveTimeout: const Duration(seconds: 15),
-                headers: {'Accept': 'application/json'},
-              ),
-            ) {
+  }) : _storage = secureStorage ?? const FlutterSecureStorage(),
+       _dio =
+           dio ??
+           Dio(
+             BaseOptions(
+               baseUrl: baseUrl,
+               connectTimeout: const Duration(seconds: 10),
+               receiveTimeout: const Duration(seconds: 15),
+               headers: {'Accept': 'application/json'},
+             ),
+           ) {
     _dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) {
@@ -148,21 +149,28 @@ class RemotePortalStore
         ? rawCategory['id']?.toString()
         : m['category_id']?.toString();
     final rawOwner = m['owner'];
-    final ownerName = (m['owner_name'] ??
-            (rawOwner is Map<String, dynamic> ? rawOwner['name'] : null) ??
-            '')
-        .toString();
+    final ownerName =
+        (m['owner_name'] ??
+                (rawOwner is Map<String, dynamic> ? rawOwner['name'] : null) ??
+                '')
+            .toString();
     final shopName = (m['shop_name'] ?? m['name'] ?? '').toString();
-    final mobile = (m['mobile'] ??
-            (rawOwner is Map<String, dynamic> ? rawOwner['mobile'] : null) ??
-            '')
-        .toString();
-    final email = (m['email'] ??
-            (rawOwner is Map<String, dynamic> ? rawOwner['email'] : null) ??
-            '')
-        .toString();
+    final mobile =
+        (m['mobile'] ??
+                (rawOwner is Map<String, dynamic>
+                    ? rawOwner['mobile']
+                    : null) ??
+                '')
+            .toString();
+    final email =
+        (m['email'] ??
+                (rawOwner is Map<String, dynamic> ? rawOwner['email'] : null) ??
+                '')
+            .toString();
     final zoneVal =
-        (m['zone'] as num?)?.toInt() ?? (m['zone_number'] as num?)?.toInt() ?? 1;
+        (m['zone'] as num?)?.toInt() ??
+        (m['zone_number'] as num?)?.toInt() ??
+        1;
 
     return Shop(
       id: (m['id'] ?? '').toString(),
@@ -176,8 +184,8 @@ class RemotePortalStore
       address: (m['address'] ?? '').toString(),
       zone: DeliveryZone.fromNumber(zoneVal),
       status: (() {
-        final raw =
-            (m['approval_status'] ?? m['status'] ?? 'pending').toString();
+        final raw = (m['approval_status'] ?? m['status'] ?? 'pending')
+            .toString();
         final parsed = ShopStatus.fromApi(raw);
         if (parsed == ShopStatus.approved && m['is_active'] == false) {
           return ShopStatus.inactive;
@@ -209,17 +217,20 @@ class RemotePortalStore
     final categoryId = rawCategory is Map<String, dynamic>
         ? rawCategory['id']?.toString()
         : m['category_id']?.toString();
-    final sellingPaise = (m['selling_price_minor'] as num?)?.toInt() ??
+    final sellingPaise =
+        (m['selling_price_minor'] as num?)?.toInt() ??
         (m['selling_price_paise'] as num?)?.toInt() ??
         (m['selling_price'] as num?)?.toInt() ??
         (m['price'] as num?)?.toInt() ??
         0;
-    final offerPaise = (m['offer_price_minor'] as num?)?.toInt() ??
+    final offerPaise =
+        (m['offer_price_minor'] as num?)?.toInt() ??
         (m['offer_price_paise'] as num?)?.toInt() ??
         (m['offer_price'] as num?)?.toInt();
 
     final imageId = m['image_id']?.toString();
-    final imageUrl = m['image_url'] as String? ??
+    final imageUrl =
+        m['image_url'] as String? ??
         (imageId != null && imageId.isNotEmpty
             ? '${_dio.options.baseUrl}/media/$imageId'
             : null);
@@ -234,13 +245,15 @@ class RemotePortalStore
       unit: ProductUnit.fromLabel((m['unit'] ?? 'piece').toString()),
       quantity: double.tryParse((m['quantity'] ?? '0').toString()) ?? 0,
       description: (m['description'] ?? '').toString(),
-      isAvailable: (m['available'] as bool?) ??
+      isAvailable:
+          (m['available'] as bool?) ??
           (m['manual_available'] as bool?) ??
           (m['is_available'] as bool?) ??
           true,
       imagePath: imageUrl,
       version: (m['version'] as num?)?.toInt() ?? 1,
-      updatedAt: DateTime.tryParse((m['updated_at'] ?? '').toString()) ??
+      updatedAt:
+          DateTime.tryParse((m['updated_at'] ?? '').toString()) ??
           DateTime.now(),
     );
   }
@@ -291,7 +304,7 @@ class RemotePortalStore
     try {
       await _dio.post<void>(
         ApiEndpoints.authChangePassword,
-        data: {'old_password': oldPassword, 'new_password': newPassword},
+        data: {'current_password': oldPassword, 'new_password': newPassword},
       );
     } catch (e) {
       _rethrow(e);
@@ -329,8 +342,8 @@ class RemotePortalStore
       final data = res.data?['data'];
       final List<dynamic> list = data is Map<String, dynamic>
           ? (data['shop_categories'] as List<dynamic>? ??
-              data['categories'] as List<dynamic>? ??
-              [])
+                data['categories'] as List<dynamic>? ??
+                [])
           : (data as List<dynamic>? ?? []);
       return list
           .whereType<Map<String, dynamic>>()
@@ -352,10 +365,12 @@ class RemotePortalStore
           : (data as List<dynamic>? ?? []);
       final zones = list
           .whereType<Map<String, dynamic>>()
-          .map((e) => ZoneOption(
-                number: (e['number'] as num?)?.toInt() ?? 1,
-                name: (e['name'] ?? '').toString(),
-              ))
+          .map(
+            (e) => ZoneOption(
+              number: (e['number'] as num?)?.toInt() ?? 1,
+              name: (e['name'] ?? '').toString(),
+            ),
+          )
           .where((z) => z.name.isNotEmpty)
           .toList();
       if (zones.isNotEmpty) return zones;
@@ -392,10 +407,7 @@ class RemotePortalStore
     try {
       final res = await _dio.get<Map<String, dynamic>>(ApiEndpoints.adminShops);
       final list = (res.data?['data'] as List<dynamic>? ?? []);
-      return list
-          .cast<Map<String, dynamic>>()
-          .map(_shopFromJson)
-          .toList();
+      return list.cast<Map<String, dynamic>>().map(_shopFromJson).toList();
     } catch (e) {
       _rethrow(e);
     }
@@ -423,7 +435,8 @@ class RemotePortalStore
           .toList();
       final meta = res.data?['meta'] as Map<String, dynamic>?;
       final total = (meta?['total'] as num?)?.toInt() ?? list.length;
-      final hasMore = (meta?['has_next'] as bool?) ??
+      final hasMore =
+          (meta?['has_next'] as bool?) ??
           ((page * limit) < total && list.length == limit);
       return PaginatedShops(
         items: list,
@@ -472,8 +485,8 @@ class RemotePortalStore
       final catData = catRes.data?['data'];
       final List<dynamic> catList = catData is Map<String, dynamic>
           ? (catData['shop_categories'] as List<dynamic>? ??
-              catData['categories'] as List<dynamic>? ??
-              [])
+                catData['categories'] as List<dynamic>? ??
+                [])
           : (catData as List<dynamic>? ?? []);
       for (final item in catList) {
         if (item is Map<String, dynamic>) {
@@ -537,8 +550,8 @@ class RemotePortalStore
         ApiEndpoints.media,
         data: form,
       );
-      final photoId =
-          (mediaRes.data?['data'] as Map<String, dynamic>?)?['id']?.toString();
+      final photoId = (mediaRes.data?['data'] as Map<String, dynamic>?)?['id']
+          ?.toString();
       if (photoId == null || photoId.isEmpty) {
         throw const PortalException('Failed to upload shop photo');
       }
@@ -589,8 +602,6 @@ class RemotePortalStore
     }
   }
 
-
-
   @override
   Future<Shop> resubmitShop(Shop updatedShop) async {
     try {
@@ -611,8 +622,6 @@ class RemotePortalStore
     }
   }
 
-
-
   // --- ProductRepository ---
 
   @override
@@ -628,8 +637,8 @@ class RemotePortalStore
       final data = res.data?['data'];
       final List<dynamic> list = data is Map<String, dynamic>
           ? (data['product_categories'] as List<dynamic>? ??
-              data['categories'] as List<dynamic>? ??
-              [])
+                data['categories'] as List<dynamic>? ??
+                [])
           : (data as List<dynamic>? ?? []);
       return list
           .whereType<Map<String, dynamic>>()
@@ -658,10 +667,7 @@ class RemotePortalStore
         },
       );
       final list = (res.data?['data'] as List<dynamic>? ?? []);
-      return list
-          .cast<Map<String, dynamic>>()
-          .map(_productFromJson)
-          .toList();
+      return list.cast<Map<String, dynamic>>().map(_productFromJson).toList();
     } catch (e) {
       _rethrow(e);
     }
@@ -683,11 +689,13 @@ class RemotePortalStore
       final data = res.data?['data'] as Map<String, dynamic>? ?? {};
       final rawCashflow = (data['cashflow'] as List<dynamic>? ?? [])
           .whereType<Map<String, dynamic>>()
-          .map((e) => CashflowPoint(
-                day: (e['day'] ?? '').toString(),
-                inflowMinor: (e['inflow_minor'] as num?)?.toInt() ?? 0,
-                outflowMinor: (e['outflow_minor'] as num?)?.toInt() ?? 0,
-              ))
+          .map(
+            (e) => CashflowPoint(
+              day: (e['day'] ?? '').toString(),
+              inflowMinor: (e['inflow_minor'] as num?)?.toInt() ?? 0,
+              outflowMinor: (e['outflow_minor'] as num?)?.toInt() ?? 0,
+            ),
+          )
           .toList();
       final pt = data['payment_types'] as Map<String, dynamic>? ?? {};
       return OwnerAnalyticsData(
@@ -723,8 +731,8 @@ class RemotePortalStore
       final catData = catRes.data?['data'];
       final List<dynamic> catList = catData is Map<String, dynamic>
           ? (catData['product_categories'] as List<dynamic>? ??
-              catData['categories'] as List<dynamic>? ??
-              [])
+                catData['categories'] as List<dynamic>? ??
+                [])
           : (catData as List<dynamic>? ?? []);
       for (final item in catList) {
         if (item is Map<String, dynamic>) {
@@ -770,7 +778,9 @@ class RemotePortalStore
           'manual_available': product.isAvailable,
         },
       );
-      final created = _productFromJson(res.data!['data'] as Map<String, dynamic>);
+      final created = _productFromJson(
+        res.data!['data'] as Map<String, dynamic>,
+      );
       _productController.add(null);
       return created;
     } catch (e) {
@@ -810,7 +820,9 @@ class RemotePortalStore
           'version': product.version,
         },
       );
-      final updated = _productFromJson(res.data!['data'] as Map<String, dynamic>);
+      final updated = _productFromJson(
+        res.data!['data'] as Map<String, dynamic>,
+      );
       _productController.add(null);
       return updated;
     } catch (e) {
@@ -842,7 +854,9 @@ class RemotePortalStore
         ApiEndpoints.ownerProductById(productId),
         data: {'is_available': isAvailable},
       );
-      final updated = _productFromJson(res.data!['data'] as Map<String, dynamic>);
+      final updated = _productFromJson(
+        res.data!['data'] as Map<String, dynamic>,
+      );
       _productController.add(null);
       return updated;
     } catch (e) {

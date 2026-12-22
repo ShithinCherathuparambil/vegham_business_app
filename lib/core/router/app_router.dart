@@ -61,7 +61,8 @@ class _PortalGate extends StatelessWidget {
     return BlocConsumer<AuthCubit, AuthState>(
       listener: (context, authState) {
         if (authState is AuthAuthenticated &&
-            authState.user.role == UserRole.shopOwner) {
+            authState.user.role == UserRole.shopOwner &&
+            !authState.user.mustChangePassword) {
           context.read<ShopStatusCubit>().watchOwnerShop(authState.user.id);
         } else if (authState is AuthUnauthenticated) {
           context.read<ShopStatusCubit>().clear();

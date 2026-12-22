@@ -25,6 +25,8 @@ abstract final class ApiEndpoints {
       _get('ENDPOINT_OWNER_SHOP_RESUBMIT', '/owner/shop/resubmit');
   static String get ownerProducts =>
       _get('ENDPOINT_OWNER_PRODUCTS', '/owner/products');
+  static String get ownerAnalytics =>
+      _get('ENDPOINT_OWNER_ANALYTICS', '/owner/analytics');
 
   static String ownerProductById(String id) => '$ownerProducts/$id';
 

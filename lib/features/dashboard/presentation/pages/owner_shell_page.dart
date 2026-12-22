@@ -87,17 +87,44 @@ class _OwnerShellPageState extends State<OwnerShellPage> {
         entries: categoryEntries,
       ),
       const SizedBox(height: 14),
-      const CashflowTrendCard(),
-      const SizedBox(height: 14),
-      VeghamDonutChart(
-        title: 'Payment Types',
-        centerLabel: '100%',
-        segments: [
-          DonutSegment(label: 'UPI', value: 58, color: AppColors.forest),
-          DonutSegment(label: 'Card', value: 24, color: colors.success),
-          DonutSegment(label: 'Cash', value: 18, color: AppColors.primary),
-        ],
-      ),
+      if (getIt.isRegistered<RemotePortalStore>())
+        FutureBuilder<OwnerAnalyticsData>(
+          future: getIt<RemotePortalStore>().getOwnerAnalytics(),
+          builder: (context, snapshot) {
+            final analytics = snapshot.data;
+            if (analytics == null) {
+              return const SizedBox.shrink();
+            }
+            return Column(
+              children: [
+                CashflowTrendCard(points: analytics.cashflow),
+                const SizedBox(height: 14),
+                VeghamDonutChart(
+                  title: 'Payment Types',
+                  centerLabel:
+                      '${analytics.upiCount + analytics.cardCount + analytics.cashCount}',
+                  segments: [
+                    DonutSegment(
+                      label: 'UPI',
+                      value: analytics.upiCount,
+                      color: AppColors.forest,
+                    ),
+                    DonutSegment(
+                      label: 'Card',
+                      value: analytics.cardCount,
+                      color: colors.success,
+                    ),
+                    DonutSegment(
+                      label: 'Cash',
+                      value: analytics.cashCount,
+                      color: AppColors.primary,
+                    ),
+                  ],
+                ),
+              ],
+            );
+          },
+        ),
     ];
   }
 
@@ -263,17 +290,44 @@ class _OverviewTab extends StatelessWidget {
         entries: categoryEntries,
       ),
       const SizedBox(height: 14),
-      const CashflowTrendCard(),
-      const SizedBox(height: 14),
-      VeghamDonutChart(
-        title: 'Payment Types',
-        centerLabel: '100%',
-        segments: [
-          DonutSegment(label: 'UPI', value: 58, color: AppColors.forest),
-          DonutSegment(label: 'Card', value: 24, color: colors.success),
-          DonutSegment(label: 'Cash', value: 18, color: AppColors.primary),
-        ],
-      ),
+      if (getIt.isRegistered<RemotePortalStore>())
+        FutureBuilder<OwnerAnalyticsData>(
+          future: getIt<RemotePortalStore>().getOwnerAnalytics(),
+          builder: (context, snapshot) {
+            final analytics = snapshot.data;
+            if (analytics == null) {
+              return const SizedBox.shrink();
+            }
+            return Column(
+              children: [
+                CashflowTrendCard(points: analytics.cashflow),
+                const SizedBox(height: 14),
+                VeghamDonutChart(
+                  title: 'Payment Types',
+                  centerLabel:
+                      '${analytics.upiCount + analytics.cardCount + analytics.cashCount}',
+                  segments: [
+                    DonutSegment(
+                      label: 'UPI',
+                      value: analytics.upiCount,
+                      color: AppColors.forest,
+                    ),
+                    DonutSegment(
+                      label: 'Card',
+                      value: analytics.cardCount,
+                      color: colors.success,
+                    ),
+                    DonutSegment(
+                      label: 'Cash',
+                      value: analytics.cashCount,
+                      color: AppColors.primary,
+                    ),
+                  ],
+                ),
+              ],
+            );
+          },
+        ),
     ];
   }
 
@@ -504,17 +558,44 @@ class _ProductsTabState extends State<_ProductsTab> {
         entries: categoryEntries,
       ),
       const SizedBox(height: 14),
-      const CashflowTrendCard(),
-      const SizedBox(height: 14),
-      VeghamDonutChart(
-        title: 'Payment Types',
-        centerLabel: '100%',
-        segments: [
-          DonutSegment(label: 'UPI', value: 58, color: AppColors.forest),
-          DonutSegment(label: 'Card', value: 24, color: colors.success),
-          DonutSegment(label: 'Cash', value: 18, color: AppColors.primary),
-        ],
-      ),
+      if (getIt.isRegistered<RemotePortalStore>())
+        FutureBuilder<OwnerAnalyticsData>(
+          future: getIt<RemotePortalStore>().getOwnerAnalytics(),
+          builder: (context, snapshot) {
+            final analytics = snapshot.data;
+            if (analytics == null) {
+              return const SizedBox.shrink();
+            }
+            return Column(
+              children: [
+                CashflowTrendCard(points: analytics.cashflow),
+                const SizedBox(height: 14),
+                VeghamDonutChart(
+                  title: 'Payment Types',
+                  centerLabel:
+                      '${analytics.upiCount + analytics.cardCount + analytics.cashCount}',
+                  segments: [
+                    DonutSegment(
+                      label: 'UPI',
+                      value: analytics.upiCount,
+                      color: AppColors.forest,
+                    ),
+                    DonutSegment(
+                      label: 'Card',
+                      value: analytics.cardCount,
+                      color: colors.success,
+                    ),
+                    DonutSegment(
+                      label: 'Cash',
+                      value: analytics.cashCount,
+                      color: AppColors.primary,
+                    ),
+                  ],
+                ),
+              ],
+            );
+          },
+        ),
     ];
   }
 
@@ -721,17 +802,44 @@ class _ProductCard extends StatelessWidget {
         entries: categoryEntries,
       ),
       const SizedBox(height: 14),
-      const CashflowTrendCard(),
-      const SizedBox(height: 14),
-      VeghamDonutChart(
-        title: 'Payment Types',
-        centerLabel: '100%',
-        segments: [
-          DonutSegment(label: 'UPI', value: 58, color: AppColors.forest),
-          DonutSegment(label: 'Card', value: 24, color: colors.success),
-          DonutSegment(label: 'Cash', value: 18, color: AppColors.primary),
-        ],
-      ),
+      if (getIt.isRegistered<RemotePortalStore>())
+        FutureBuilder<OwnerAnalyticsData>(
+          future: getIt<RemotePortalStore>().getOwnerAnalytics(),
+          builder: (context, snapshot) {
+            final analytics = snapshot.data;
+            if (analytics == null) {
+              return const SizedBox.shrink();
+            }
+            return Column(
+              children: [
+                CashflowTrendCard(points: analytics.cashflow),
+                const SizedBox(height: 14),
+                VeghamDonutChart(
+                  title: 'Payment Types',
+                  centerLabel:
+                      '${analytics.upiCount + analytics.cardCount + analytics.cashCount}',
+                  segments: [
+                    DonutSegment(
+                      label: 'UPI',
+                      value: analytics.upiCount,
+                      color: AppColors.forest,
+                    ),
+                    DonutSegment(
+                      label: 'Card',
+                      value: analytics.cardCount,
+                      color: colors.success,
+                    ),
+                    DonutSegment(
+                      label: 'Cash',
+                      value: analytics.cashCount,
+                      color: AppColors.primary,
+                    ),
+                  ],
+                ),
+              ],
+            );
+          },
+        ),
     ];
   }
 
@@ -926,17 +1034,44 @@ class _ShopDetailsTab extends StatelessWidget {
         entries: categoryEntries,
       ),
       const SizedBox(height: 14),
-      const CashflowTrendCard(),
-      const SizedBox(height: 14),
-      VeghamDonutChart(
-        title: 'Payment Types',
-        centerLabel: '100%',
-        segments: [
-          DonutSegment(label: 'UPI', value: 58, color: AppColors.forest),
-          DonutSegment(label: 'Card', value: 24, color: colors.success),
-          DonutSegment(label: 'Cash', value: 18, color: AppColors.primary),
-        ],
-      ),
+      if (getIt.isRegistered<RemotePortalStore>())
+        FutureBuilder<OwnerAnalyticsData>(
+          future: getIt<RemotePortalStore>().getOwnerAnalytics(),
+          builder: (context, snapshot) {
+            final analytics = snapshot.data;
+            if (analytics == null) {
+              return const SizedBox.shrink();
+            }
+            return Column(
+              children: [
+                CashflowTrendCard(points: analytics.cashflow),
+                const SizedBox(height: 14),
+                VeghamDonutChart(
+                  title: 'Payment Types',
+                  centerLabel:
+                      '${analytics.upiCount + analytics.cardCount + analytics.cashCount}',
+                  segments: [
+                    DonutSegment(
+                      label: 'UPI',
+                      value: analytics.upiCount,
+                      color: AppColors.forest,
+                    ),
+                    DonutSegment(
+                      label: 'Card',
+                      value: analytics.cardCount,
+                      color: colors.success,
+                    ),
+                    DonutSegment(
+                      label: 'Cash',
+                      value: analytics.cashCount,
+                      color: AppColors.primary,
+                    ),
+                  ],
+                ),
+              ],
+            );
+          },
+        ),
     ];
   }
 
@@ -1124,17 +1259,44 @@ class _ShopPhotoImage extends StatelessWidget {
         entries: categoryEntries,
       ),
       const SizedBox(height: 14),
-      const CashflowTrendCard(),
-      const SizedBox(height: 14),
-      VeghamDonutChart(
-        title: 'Payment Types',
-        centerLabel: '100%',
-        segments: [
-          DonutSegment(label: 'UPI', value: 58, color: AppColors.forest),
-          DonutSegment(label: 'Card', value: 24, color: colors.success),
-          DonutSegment(label: 'Cash', value: 18, color: AppColors.primary),
-        ],
-      ),
+      if (getIt.isRegistered<RemotePortalStore>())
+        FutureBuilder<OwnerAnalyticsData>(
+          future: getIt<RemotePortalStore>().getOwnerAnalytics(),
+          builder: (context, snapshot) {
+            final analytics = snapshot.data;
+            if (analytics == null) {
+              return const SizedBox.shrink();
+            }
+            return Column(
+              children: [
+                CashflowTrendCard(points: analytics.cashflow),
+                const SizedBox(height: 14),
+                VeghamDonutChart(
+                  title: 'Payment Types',
+                  centerLabel:
+                      '${analytics.upiCount + analytics.cardCount + analytics.cashCount}',
+                  segments: [
+                    DonutSegment(
+                      label: 'UPI',
+                      value: analytics.upiCount,
+                      color: AppColors.forest,
+                    ),
+                    DonutSegment(
+                      label: 'Card',
+                      value: analytics.cardCount,
+                      color: colors.success,
+                    ),
+                    DonutSegment(
+                      label: 'Cash',
+                      value: analytics.cashCount,
+                      color: AppColors.primary,
+                    ),
+                  ],
+                ),
+              ],
+            );
+          },
+        ),
     ];
   }
 
@@ -1232,17 +1394,44 @@ class _DetailRow extends StatelessWidget {
         entries: categoryEntries,
       ),
       const SizedBox(height: 14),
-      const CashflowTrendCard(),
-      const SizedBox(height: 14),
-      VeghamDonutChart(
-        title: 'Payment Types',
-        centerLabel: '100%',
-        segments: [
-          DonutSegment(label: 'UPI', value: 58, color: AppColors.forest),
-          DonutSegment(label: 'Card', value: 24, color: colors.success),
-          DonutSegment(label: 'Cash', value: 18, color: AppColors.primary),
-        ],
-      ),
+      if (getIt.isRegistered<RemotePortalStore>())
+        FutureBuilder<OwnerAnalyticsData>(
+          future: getIt<RemotePortalStore>().getOwnerAnalytics(),
+          builder: (context, snapshot) {
+            final analytics = snapshot.data;
+            if (analytics == null) {
+              return const SizedBox.shrink();
+            }
+            return Column(
+              children: [
+                CashflowTrendCard(points: analytics.cashflow),
+                const SizedBox(height: 14),
+                VeghamDonutChart(
+                  title: 'Payment Types',
+                  centerLabel:
+                      '${analytics.upiCount + analytics.cardCount + analytics.cashCount}',
+                  segments: [
+                    DonutSegment(
+                      label: 'UPI',
+                      value: analytics.upiCount,
+                      color: AppColors.forest,
+                    ),
+                    DonutSegment(
+                      label: 'Card',
+                      value: analytics.cardCount,
+                      color: colors.success,
+                    ),
+                    DonutSegment(
+                      label: 'Cash',
+                      value: analytics.cashCount,
+                      color: AppColors.primary,
+                    ),
+                  ],
+                ),
+              ],
+            );
+          },
+        ),
     ];
   }
 
@@ -1325,17 +1514,44 @@ class _ProfileTab extends StatelessWidget {
         entries: categoryEntries,
       ),
       const SizedBox(height: 14),
-      const CashflowTrendCard(),
-      const SizedBox(height: 14),
-      VeghamDonutChart(
-        title: 'Payment Types',
-        centerLabel: '100%',
-        segments: [
-          DonutSegment(label: 'UPI', value: 58, color: AppColors.forest),
-          DonutSegment(label: 'Card', value: 24, color: colors.success),
-          DonutSegment(label: 'Cash', value: 18, color: AppColors.primary),
-        ],
-      ),
+      if (getIt.isRegistered<RemotePortalStore>())
+        FutureBuilder<OwnerAnalyticsData>(
+          future: getIt<RemotePortalStore>().getOwnerAnalytics(),
+          builder: (context, snapshot) {
+            final analytics = snapshot.data;
+            if (analytics == null) {
+              return const SizedBox.shrink();
+            }
+            return Column(
+              children: [
+                CashflowTrendCard(points: analytics.cashflow),
+                const SizedBox(height: 14),
+                VeghamDonutChart(
+                  title: 'Payment Types',
+                  centerLabel:
+                      '${analytics.upiCount + analytics.cardCount + analytics.cashCount}',
+                  segments: [
+                    DonutSegment(
+                      label: 'UPI',
+                      value: analytics.upiCount,
+                      color: AppColors.forest,
+                    ),
+                    DonutSegment(
+                      label: 'Card',
+                      value: analytics.cardCount,
+                      color: colors.success,
+                    ),
+                    DonutSegment(
+                      label: 'Cash',
+                      value: analytics.cashCount,
+                      color: AppColors.primary,
+                    ),
+                  ],
+                ),
+              ],
+            );
+          },
+        ),
     ];
   }
 

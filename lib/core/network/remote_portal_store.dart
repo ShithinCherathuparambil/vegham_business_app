@@ -8,8 +8,23 @@ import '../../features/auth/domain/auth_entities.dart';
 import '../../features/products/domain/product_entities.dart';
 import '../../features/shop/domain/shop_entities.dart';
 import '../database/local_portal_store.dart';
+import '../widgets/vegham_charts.dart';
 import 'api_endpoints.dart';
 import 'token_service.dart';
+
+class OwnerAnalyticsData {
+  const OwnerAnalyticsData({
+    required this.cashflow,
+    required this.upiCount,
+    required this.cardCount,
+    required this.cashCount,
+  });
+
+  final List<CashflowPoint> cashflow;
+  final int upiCount;
+  final int cardCount;
+  final int cashCount;
+}
 
 /// Dio-backed repository implementation for `/api/v1` on `vegham_backend`.
 class RemotePortalStore
@@ -621,6 +636,32 @@ class RemotePortalStore
     yield await getProducts(shopId: shopId);
     await for (final _ in _productController.stream) {
       yield await getProducts(shopId: shopId);
+    }
+  }
+
+  Future<OwnerAnalyticsData> getOwnerAnalytics() async {
+    try {
+      final res = await _dio.get<Map<String, dynamic>>(
+        ApiEndpoints.ownerAnalytics,
+      );
+      final data = res.data?['data'] as Map<String, dynamic>? ?? {};
+      final rawCashflow = (data['cashflow'] as List<dynamic>? ?? [])
+          .whereType<Map<String, dynamic>>()
+          .map((e) => CashflowPoint(
+                day: (e['day'] ?? '').toString(),
+                inflowMinor: (e['inflow_minor'] as num?)?.toInt() ?? 0,
+                outflowMinor: (e['outflow_minor'] as num?)?.toInt() ?? 0,
+              ))
+          .toList();
+      final pt = data['payment_types'] as Map<String, dynamic>? ?? {};
+      return OwnerAnalyticsData(
+        cashflow: rawCashflow,
+        upiCount: (pt['upi'] as num?)?.toInt() ?? 0,
+        cardCount: (pt['card'] as num?)?.toInt() ?? 0,
+        cashCount: (pt['cash'] as num?)?.toInt() ?? 0,
+      );
+    } catch (e) {
+      _rethrow(e);
     }
   }
 

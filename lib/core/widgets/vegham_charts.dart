@@ -260,17 +260,31 @@ class CategoryBarChart extends StatelessWidget {
   }
 }
 
+class CashflowPoint {
+  const CashflowPoint({
+    required this.day,
+    required this.inflowMinor,
+    required this.outflowMinor,
+  });
+
+  final String day;
+  final int inflowMinor;
+  final int outflowMinor;
+}
+
 /// Cashflow & Transactions trend chart (7-day overview).
 class CashflowTrendCard extends StatelessWidget {
-  const CashflowTrendCard({super.key});
+  const CashflowTrendCard({super.key, required this.points});
 
-  static const _days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  static const _inflow = [0.45, 0.62, 0.54, 0.78, 0.70, 0.92, 0.85];
-  static const _outflow = [0.22, 0.30, 0.28, 0.35, 0.32, 0.40, 0.36];
+  final List<CashflowPoint> points;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.veghamColors;
+    final maxVal = points.fold<int>(
+      1,
+      (m, p) => math.max(m, math.max(p.inflowMinor, p.outflowMinor)),
+    );
 
     return Card(
       child: Padding(
@@ -292,54 +306,63 @@ class CashflowTrendCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 14),
-            SizedBox(
-              height: 120,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: List.generate(_days.length, (i) {
-                  return Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          Expanded(
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Container(
-                                  width: 8,
-                                  height: 86 * _inflow[i],
-                                  decoration: BoxDecoration(
-                                    color: AppColors.forest,
-                                    borderRadius: BorderRadius.circular(4),
+            if (points.isEmpty)
+              Text(
+                'No transaction data yet.',
+                style: TextStyle(fontSize: 13, color: colors.muted),
+              )
+            else
+              SizedBox(
+                height: 120,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: points.map((p) {
+                    final inRatio = (p.inflowMinor / maxVal).clamp(0.0, 1.0);
+                    final outRatio = (p.outflowMinor / maxVal).clamp(0.0, 1.0);
+                    return Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            Expanded(
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Container(
+                                    width: 8,
+                                    height: 86 * inRatio,
+                                    decoration: BoxDecoration(
+                                      color: AppColors.forest,
+                                      borderRadius: BorderRadius.circular(4),
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(width: 3),
-                                Container(
-                                  width: 8,
-                                  height: 86 * _outflow[i],
-                                  decoration: BoxDecoration(
-                                    color: AppColors.primary,
-                                    borderRadius: BorderRadius.circular(4),
+                                  const SizedBox(width: 3),
+                                  Container(
+                                    width: 8,
+                                    height: 86 * outRatio,
+                                    decoration: BoxDecoration(
+                                      color: AppColors.primary,
+                                      borderRadius: BorderRadius.circular(4),
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            _days[i],
-                            style: TextStyle(fontSize: 11, color: colors.muted),
-                          ),
-                        ],
+                            const SizedBox(height: 6),
+                            Text(
+                              p.day,
+                              style:
+                                  TextStyle(fontSize: 11, color: colors.muted),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  );
-                }),
+                    );
+                  }).toList(),
+                ),
               ),
-            ),
             const SizedBox(height: 12),
             Row(
               children: [

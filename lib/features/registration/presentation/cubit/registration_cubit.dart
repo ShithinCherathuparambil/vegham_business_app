@@ -212,6 +212,14 @@ class RegistrationCubit extends Cubit<RegistrationState> {
 
   void removePhoto() => emit(state.copyWith(clearPhoto: true));
 
+  void setLocation(double latitude, double longitude) {
+    emit(state.copyWith(
+      latitude: latitude,
+      longitude: longitude,
+      clearGpsError: true,
+    ));
+  }
+
   Future<void> captureGps() async {
     emit(state.copyWith(isCapturingGps: true, clearGpsError: true));
     try {

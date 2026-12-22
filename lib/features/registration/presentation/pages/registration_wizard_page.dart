@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/di/injection.dart';
@@ -13,6 +14,7 @@ import '../../../../core/widgets/vegham_widgets.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../../shop/domain/shop_entities.dart';
 import '../cubit/registration_cubit.dart';
+import '../widgets/shop_location_map.dart';
 
 class RegistrationWizardPage extends StatelessWidget {
   const RegistrationWizardPage({super.key});
@@ -515,6 +517,25 @@ class _Step3MediaGpsReview extends StatelessWidget {
                     style: TextStyle(fontSize: 13, color: colors.error),
                   ),
                 ],
+                const SizedBox(height: 12),
+                ShopMapPreview(
+                  latitude: state.latitude ?? 11.1450,
+                  longitude: state.longitude ?? 75.9640,
+                  onLocationChanged: cubit.setLocation,
+                  onExpand: () async {
+                    final picked = await Navigator.of(context).push<LatLng>(
+                      MaterialPageRoute(
+                        builder: (_) => FullScreenMapPickerPage(
+                          initialLatitude: state.latitude ?? 11.1450,
+                          initialLongitude: state.longitude ?? 75.9640,
+                        ),
+                      ),
+                    );
+                    if (picked != null) {
+                      cubit.setLocation(picked.latitude, picked.longitude);
+                    }
+                  },
+                ),
                 const SizedBox(height: 12),
                 OutlinedButton.icon(
                   onPressed: state.isCapturingGps ? null : cubit.captureGps,

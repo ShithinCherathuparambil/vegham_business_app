@@ -1,9 +1,10 @@
 import 'dart:developer' as developer;
 import 'dart:io';
 import 'package:crypto/crypto.dart';
-import 'package:dio/io.dart';
-import 'connectivity_interceptor.dart';
 import 'package:dio/dio.dart';
+import 'package:dio/io.dart';
+import 'package:flutter/foundation.dart';
+import 'connectivity_interceptor.dart';
 import 'token_service.dart';
 
 class DioModule {
@@ -43,13 +44,15 @@ class DioModule {
       },
     );
 
-    dio.interceptors.add(
-      LogInterceptor(
-        requestBody: true,
-        responseBody: true,
-        logPrint: (obj) => developer.log(obj.toString(), name: 'VEGHAM_API'),
-      ),
-    );
+    if (kDebugMode) {
+      dio.interceptors.add(
+        LogInterceptor(
+          requestBody: true,
+          responseBody: true,
+          logPrint: (obj) => developer.log(obj.toString(), name: 'VEGHAM_API'),
+        ),
+      );
+    }
     dio.interceptors.add(ConnectivityInterceptor());
     dio.interceptors.add(
       QueuedInterceptorsWrapper(

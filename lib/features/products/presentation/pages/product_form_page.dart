@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,6 +12,7 @@ import '../../../../core/network/remote_portal_store.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/validation/validators.dart';
 import '../../../../core/widgets/vegham_widgets.dart';
+import '../../../shop/presentation/cubit/shop_status_cubit.dart';
 import '../../domain/product_entities.dart';
 
 class ProductFormPage extends StatefulWidget {
@@ -53,6 +55,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
   late bool _isAvailable;
   String? _imagePath;
   bool _isSaving = false;
+  bool _categoriesLoaded = false;
   List<String> _categoriesList = const [];
 
   bool get _isEdit => widget.existingProduct != null;
@@ -84,16 +87,25 @@ class _ProductFormPageState extends State<ProductFormPage> {
   }
 
   Future<void> _loadCategories() async {
+    String? parentId;
+    final shopState = context.read<ShopStatusCubit>().state;
+    if (shopState is ShopStatusLoaded) {
+      parentId = shopState.shop?.categoryId;
+    }
     try {
-      final cats = await getIt<ProductRepository>().getProductCategories();
-      if (!mounted || cats.isEmpty) return;
+      final cats =
+          await getIt<ProductRepository>().getProductCategories(parentId: parentId);
+      if (!mounted) return;
+      _categoriesLoaded = true;
       _categoriesList = cats;
-      if (_category.isEmpty || !_categoriesList.contains(_category)) {
+      if (_categoriesList.isNotEmpty &&
+          (_category.isEmpty || !_categoriesList.contains(_category))) {
         _category = _categoriesList.first;
       }
       (context as Element).markNeedsBuild();
     } catch (_) {
       if (!mounted) return;
+      _categoriesLoaded = true;
       _categoriesList = _categories;
       if (_category.isEmpty) _category = _categoriesList.first;
       (context as Element).markNeedsBuild();
@@ -285,25 +297,37 @@ class _ProductFormPageState extends State<ProductFormPage> {
                                 AppValidators.requiredField(v, 'Product name'),
                           ),
                           const SizedBox(height: 14),
-                          DropdownButtonFormField<String>(
-                            initialValue: _categoriesList.contains(_category)
-                                ? _category
-                                : (_categoriesList.isNotEmpty
-                                    ? _categoriesList.first
-                                    : null),
-                            decoration: const InputDecoration(
-                              labelText: 'Product category',
+                          if (_categoriesLoaded && _categoriesList.isEmpty)
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 8),
+                              child: Text(
+                                'No subcategories available under this shop category.',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: colors.error,
+                                ),
+                              ),
+                            )
+                          else
+                            DropdownButtonFormField<String>(
+                              initialValue: _categoriesList.contains(_category)
+                                  ? _category
+                                  : (_categoriesList.isNotEmpty
+                                      ? _categoriesList.first
+                                      : null),
+                              decoration: const InputDecoration(
+                                labelText: 'Subcategory',
+                              ),
+                              items: _categoriesList
+                                  .map((c) => DropdownMenuItem(
+                                      value: c, child: Text(c)))
+                                  .toList(),
+                              onChanged: (v) {
+                                if (v != null) _category = v;
+                              },
+                              validator: (v) =>
+                                  AppValidators.requiredField(v, 'Subcategory'),
                             ),
-                            items: _categoriesList
-                                .map((c) =>
-                                    DropdownMenuItem(value: c, child: Text(c)))
-                                .toList(),
-                            onChanged: (v) {
-                              if (v != null) _category = v;
-                            },
-                            validator: (v) =>
-                                AppValidators.requiredField(v, 'Category'),
-                          ),
                           const SizedBox(height: 14),
                           Row(
                             children: [

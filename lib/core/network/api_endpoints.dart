@@ -33,6 +33,11 @@ abstract final class ApiEndpoints {
   static String get adminShops => _get('ENDPOINT_ADMIN_SHOPS', '/admin/shops');
   static String adminShopApproval(String id) => '$adminShops/$id/approval';
   static String adminShopActivation(String id) => '$adminShops/$id/activation';
+  static String get adminCategories =>
+      _get('ENDPOINT_ADMIN_CATEGORIES', '/admin/categories');
+  static String adminCategoryById(String id) => '$adminCategories/$id';
+  static String get adminZones => _get('ENDPOINT_ADMIN_ZONES', '/admin/zones');
+  static String adminZoneById(String id) => '$adminZones/$id';
 
   static String get catalog => _get('ENDPOINT_CATALOG', '/catalog');
   static String get media => _get('ENDPOINT_MEDIA', '/media');

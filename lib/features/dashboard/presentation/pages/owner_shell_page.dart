@@ -32,100 +32,15 @@ class OwnerShellPage extends StatefulWidget {
 
 class _OwnerShellPageState extends State<OwnerShellPage> {
   final _tabIndex = ValueNotifier<int>(0);
+  late final Future<OwnerAnalyticsData>? _analyticsFuture =
+      getIt.isRegistered<RemotePortalStore>()
+      ? getIt<RemotePortalStore>().getOwnerAnalytics()
+      : null;
 
   @override
   void dispose() {
     _tabIndex.dispose();
     super.dispose();
-  }
-
-  List<Widget> _buildAnalyticsSection(
-    BuildContext context,
-    ProductListState state,
-    VeghamColors colors,
-  ) {
-    final lowStockCount = state.allProducts
-        .where((p) => p.isEffectivelyAvailable && p.quantity <= 5)
-        .length;
-    final healthyCount = (state.availableCount - lowStockCount).clamp(0, 99999);
-
-    final categoryCounts = <String, int>{};
-    for (final p in state.allProducts) {
-      if (p.category.isEmpty) continue;
-      categoryCounts[p.category] = (categoryCounts[p.category] ?? 0) + 1;
-    }
-    final categoryEntries = categoryCounts.entries
-        .map((e) => BarEntry(label: e.key, value: e.value))
-        .toList()
-      ..sort((a, b) => b.value.compareTo(a.value));
-
-    return [
-      VeghamDonutChart(
-        title: 'Stock Availability',
-        centerLabel: '${state.totalCount}',
-        segments: [
-          DonutSegment(
-            label: 'In Stock',
-            value: healthyCount,
-            color: colors.success,
-          ),
-          DonutSegment(
-            label: 'Low Stock (≤5)',
-            value: lowStockCount,
-            color: colors.warning,
-          ),
-          DonutSegment(
-            label: 'Out of Stock',
-            value: state.outOfStockCount,
-            color: colors.error,
-          ),
-        ],
-      ),
-      const SizedBox(height: 14),
-      CategoryBarChart(
-        title: 'Products by Category',
-        entries: categoryEntries,
-      ),
-      const SizedBox(height: 14),
-      if (getIt.isRegistered<RemotePortalStore>())
-        FutureBuilder<OwnerAnalyticsData>(
-          future: getIt<RemotePortalStore>().getOwnerAnalytics(),
-          builder: (context, snapshot) {
-            final analytics = snapshot.data;
-            if (analytics == null) {
-              return const SizedBox.shrink();
-            }
-            return Column(
-              children: [
-                CashflowTrendCard(points: analytics.cashflow),
-                const SizedBox(height: 14),
-                VeghamDonutChart(
-                  title: 'Payment Types',
-                  centerLabel:
-                      '${analytics.upiCount + analytics.cardCount + analytics.cashCount}',
-                  segments: [
-                    DonutSegment(
-                      label: 'UPI',
-                      value: analytics.upiCount,
-                      color: AppColors.forest,
-                    ),
-                    DonutSegment(
-                      label: 'Card',
-                      value: analytics.cardCount,
-                      color: colors.success,
-                    ),
-                    DonutSegment(
-                      label: 'Cash',
-                      value: analytics.cashCount,
-                      color: AppColors.primary,
-                    ),
-                  ],
-                ),
-              ],
-            );
-          },
-        ),
-    ];
   }
 
   @override
@@ -179,6 +94,7 @@ class _OwnerShellPageState extends State<OwnerShellPage> {
             children: [
               _OverviewTab(
                 shop: widget.shop,
+                analyticsFuture: _analyticsFuture,
                 onGoProducts: () => _tabIndex.value = 1,
               ),
               _ProductsTab(shop: widget.shop),
@@ -237,10 +153,15 @@ class _OwnerShellPageState extends State<OwnerShellPage> {
 }
 
 class _OverviewTab extends StatelessWidget {
-  const _OverviewTab({required this.shop, required this.onGoProducts});
+  const _OverviewTab({
+    required this.shop,
+    required this.onGoProducts,
+    this.analyticsFuture,
+  });
 
   final Shop shop;
   final VoidCallback onGoProducts;
+  final Future<OwnerAnalyticsData>? analyticsFuture;
 
   List<Widget> _buildAnalyticsSection(
     BuildContext context,
@@ -257,10 +178,11 @@ class _OverviewTab extends StatelessWidget {
       if (p.category.isEmpty) continue;
       categoryCounts[p.category] = (categoryCounts[p.category] ?? 0) + 1;
     }
-    final categoryEntries = categoryCounts.entries
-        .map((e) => BarEntry(label: e.key, value: e.value))
-        .toList()
-      ..sort((a, b) => b.value.compareTo(a.value));
+    final categoryEntries =
+        categoryCounts.entries
+            .map((e) => BarEntry(label: e.key, value: e.value))
+            .toList()
+          ..sort((a, b) => b.value.compareTo(a.value));
 
     return [
       VeghamDonutChart(
@@ -285,14 +207,11 @@ class _OverviewTab extends StatelessWidget {
         ],
       ),
       const SizedBox(height: 14),
-      CategoryBarChart(
-        title: 'Products by Category',
-        entries: categoryEntries,
-      ),
+      CategoryBarChart(title: 'Products by Category', entries: categoryEntries),
       const SizedBox(height: 14),
-      if (getIt.isRegistered<RemotePortalStore>())
+      if (analyticsFuture != null)
         FutureBuilder<OwnerAnalyticsData>(
-          future: getIt<RemotePortalStore>().getOwnerAnalytics(),
+          future: analyticsFuture,
           builder: (context, snapshot) {
             final analytics = snapshot.data;
             if (analytics == null) {
@@ -510,95 +429,6 @@ class _ProductsTabState extends State<_ProductsTab> {
     });
   }
 
-  List<Widget> _buildAnalyticsSection(
-    BuildContext context,
-    ProductListState state,
-    VeghamColors colors,
-  ) {
-    final lowStockCount = state.allProducts
-        .where((p) => p.isEffectivelyAvailable && p.quantity <= 5)
-        .length;
-    final healthyCount = (state.availableCount - lowStockCount).clamp(0, 99999);
-
-    final categoryCounts = <String, int>{};
-    for (final p in state.allProducts) {
-      if (p.category.isEmpty) continue;
-      categoryCounts[p.category] = (categoryCounts[p.category] ?? 0) + 1;
-    }
-    final categoryEntries = categoryCounts.entries
-        .map((e) => BarEntry(label: e.key, value: e.value))
-        .toList()
-      ..sort((a, b) => b.value.compareTo(a.value));
-
-    return [
-      VeghamDonutChart(
-        title: 'Stock Availability',
-        centerLabel: '${state.totalCount}',
-        segments: [
-          DonutSegment(
-            label: 'In Stock',
-            value: healthyCount,
-            color: colors.success,
-          ),
-          DonutSegment(
-            label: 'Low Stock (≤5)',
-            value: lowStockCount,
-            color: colors.warning,
-          ),
-          DonutSegment(
-            label: 'Out of Stock',
-            value: state.outOfStockCount,
-            color: colors.error,
-          ),
-        ],
-      ),
-      const SizedBox(height: 14),
-      CategoryBarChart(
-        title: 'Products by Category',
-        entries: categoryEntries,
-      ),
-      const SizedBox(height: 14),
-      if (getIt.isRegistered<RemotePortalStore>())
-        FutureBuilder<OwnerAnalyticsData>(
-          future: getIt<RemotePortalStore>().getOwnerAnalytics(),
-          builder: (context, snapshot) {
-            final analytics = snapshot.data;
-            if (analytics == null) {
-              return const SizedBox.shrink();
-            }
-            return Column(
-              children: [
-                CashflowTrendCard(points: analytics.cashflow),
-                const SizedBox(height: 14),
-                VeghamDonutChart(
-                  title: 'Payment Types',
-                  centerLabel:
-                      '${analytics.upiCount + analytics.cardCount + analytics.cashCount}',
-                  segments: [
-                    DonutSegment(
-                      label: 'UPI',
-                      value: analytics.upiCount,
-                      color: AppColors.forest,
-                    ),
-                    DonutSegment(
-                      label: 'Card',
-                      value: analytics.cardCount,
-                      color: colors.success,
-                    ),
-                    DonutSegment(
-                      label: 'Cash',
-                      value: analytics.cashCount,
-                      color: AppColors.primary,
-                    ),
-                  ],
-                ),
-              ],
-            );
-          },
-        ),
-    ];
-  }
-
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<ProductListCubit>();
@@ -616,15 +446,14 @@ class _ProductsTabState extends State<_ProductsTab> {
                     style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
                   ),
                 ),
-                FilledButton.icon(
+                FilledButton(
                   style: FilledButton.styleFrom(
                     minimumSize: const Size(0, 44),
                     padding: const EdgeInsets.symmetric(horizontal: 14),
                   ),
                   onPressed: () =>
                       context.push('/products/new', extra: widget.shop.id),
-                  icon: const Icon(Icons.add, size: 18),
-                  label: const Text('Add'),
+                  child: const Icon(Icons.add, size: 18),
                 ),
               ],
             ),
@@ -662,7 +491,8 @@ class _ProductsTabState extends State<_ProductsTab> {
                     FilterChip(
                       showCheckmark: false,
                       label: const Text('All'),
-                      selected: state.availableOnly == null &&
+                      selected:
+                          state.availableOnly == null &&
                           state.selectedCategory == null,
                       onSelected: (_) => cubit.setAvailabilityFilter(null),
                     ),
@@ -754,95 +584,6 @@ class _ProductCard extends StatelessWidget {
   final Product product;
   final bool isBusy;
 
-  List<Widget> _buildAnalyticsSection(
-    BuildContext context,
-    ProductListState state,
-    VeghamColors colors,
-  ) {
-    final lowStockCount = state.allProducts
-        .where((p) => p.isEffectivelyAvailable && p.quantity <= 5)
-        .length;
-    final healthyCount = (state.availableCount - lowStockCount).clamp(0, 99999);
-
-    final categoryCounts = <String, int>{};
-    for (final p in state.allProducts) {
-      if (p.category.isEmpty) continue;
-      categoryCounts[p.category] = (categoryCounts[p.category] ?? 0) + 1;
-    }
-    final categoryEntries = categoryCounts.entries
-        .map((e) => BarEntry(label: e.key, value: e.value))
-        .toList()
-      ..sort((a, b) => b.value.compareTo(a.value));
-
-    return [
-      VeghamDonutChart(
-        title: 'Stock Availability',
-        centerLabel: '${state.totalCount}',
-        segments: [
-          DonutSegment(
-            label: 'In Stock',
-            value: healthyCount,
-            color: colors.success,
-          ),
-          DonutSegment(
-            label: 'Low Stock (≤5)',
-            value: lowStockCount,
-            color: colors.warning,
-          ),
-          DonutSegment(
-            label: 'Out of Stock',
-            value: state.outOfStockCount,
-            color: colors.error,
-          ),
-        ],
-      ),
-      const SizedBox(height: 14),
-      CategoryBarChart(
-        title: 'Products by Category',
-        entries: categoryEntries,
-      ),
-      const SizedBox(height: 14),
-      if (getIt.isRegistered<RemotePortalStore>())
-        FutureBuilder<OwnerAnalyticsData>(
-          future: getIt<RemotePortalStore>().getOwnerAnalytics(),
-          builder: (context, snapshot) {
-            final analytics = snapshot.data;
-            if (analytics == null) {
-              return const SizedBox.shrink();
-            }
-            return Column(
-              children: [
-                CashflowTrendCard(points: analytics.cashflow),
-                const SizedBox(height: 14),
-                VeghamDonutChart(
-                  title: 'Payment Types',
-                  centerLabel:
-                      '${analytics.upiCount + analytics.cardCount + analytics.cashCount}',
-                  segments: [
-                    DonutSegment(
-                      label: 'UPI',
-                      value: analytics.upiCount,
-                      color: AppColors.forest,
-                    ),
-                    DonutSegment(
-                      label: 'Card',
-                      value: analytics.cardCount,
-                      color: colors.success,
-                    ),
-                    DonutSegment(
-                      label: 'Cash',
-                      value: analytics.cashCount,
-                      color: AppColors.primary,
-                    ),
-                  ],
-                ),
-              ],
-            );
-          },
-        ),
-    ];
-  }
-
   @override
   Widget build(BuildContext context) {
     final colors = context.veghamColors;
@@ -858,31 +599,33 @@ class _ProductCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
               child: product.imagePath != null
                   ? (product.imagePath!.startsWith('http')
-                      ? Image.network(
-                          product.imagePath!,
-                          headers: getIt.isRegistered<RemotePortalStore>() &&
-                                  getIt<RemotePortalStore>().accessToken != null
-                              ? {
-                                  'Authorization':
-                                      'Bearer ${getIt<RemotePortalStore>().accessToken}',
-                                }
-                              : null,
-                          width: 60,
-                          height: 60,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) => Container(
+                        ? Image.network(
+                            product.imagePath!,
+                            headers:
+                                getIt.isRegistered<RemotePortalStore>() &&
+                                    getIt<RemotePortalStore>().accessToken !=
+                                        null
+                                ? {
+                                    'Authorization':
+                                        'Bearer ${getIt<RemotePortalStore>().accessToken}',
+                                  }
+                                : null,
                             width: 60,
                             height: 60,
-                            color: colors.outline.withValues(alpha: 0.35),
-                            child: const Icon(Icons.inventory_2_outlined),
-                          ),
-                        )
-                      : Image.file(
-                          File(product.imagePath!),
-                          width: 60,
-                          height: 60,
-                          fit: BoxFit.cover,
-                        ))
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, _, _) => Container(
+                              width: 60,
+                              height: 60,
+                              color: colors.outline.withValues(alpha: 0.35),
+                              child: const Icon(Icons.inventory_2_outlined),
+                            ),
+                          )
+                        : Image.file(
+                            File(product.imagePath!),
+                            width: 60,
+                            height: 60,
+                            fit: BoxFit.cover,
+                          ))
                   : Container(
                       width: 60,
                       height: 60,
@@ -895,12 +638,18 @@ class _ProductCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    product.name,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                    ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          product.name,
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 2),
                   Text(
@@ -930,10 +679,6 @@ class _ProductCard extends StatelessWidget {
                             decoration: TextDecoration.lineThrough,
                           ),
                         ),
-                      StatusChip(
-                        label: available ? 'Available' : 'Out of Stock',
-                        tone: available ? StatusTone.success : StatusTone.error,
-                      ),
                     ],
                   ),
                 ],
@@ -946,33 +691,45 @@ class _ProductCard extends StatelessWidget {
                 child: CircularProgressIndicator(strokeWidth: 2),
               )
             else
-              PopupMenuButton<String>(
-                onSelected: (action) async {
-                  if (action == 'edit') {
-                    await context.push('/products/edit', extra: product);
-                  } else if (action == 'toggle') {
-                    await cubit.toggleAvailability(product);
-                  } else if (action == 'delete') {
-                    final ok = await showConfirmActionSheet(
-                      context,
-                      title: 'Delete ${product.name}?',
-                      message: 'This will remove the product from your shop.',
-                      confirmLabel: 'Delete',
-                    );
-                    if (ok) await cubit.deleteProduct(product.id);
-                  }
-                },
-                itemBuilder: (_) => [
-                  const PopupMenuItem(value: 'edit', child: Text('Edit')),
-                  PopupMenuItem(
-                    value: 'toggle',
-                    child: Text(
-                      product.isAvailable
-                          ? 'Mark Out of Stock'
-                          : 'Mark Available',
-                    ),
+              Column(
+                children: [
+                  StatusChip(
+                    label: available ? 'Available' : 'Out of Stock',
+                    tone: available ? StatusTone.success : StatusTone.error,
                   ),
-                  const PopupMenuItem(value: 'delete', child: Text('Delete')),
+                  PopupMenuButton<String>(
+                    onSelected: (action) async {
+                      if (action == 'edit') {
+                        await context.push('/products/edit', extra: product);
+                      } else if (action == 'toggle') {
+                        await cubit.toggleAvailability(product);
+                      } else if (action == 'delete') {
+                        final ok = await showConfirmActionSheet(
+                          context,
+                          title: 'Delete ${product.name}?',
+                          message:
+                              'This will remove the product from your shop.',
+                          confirmLabel: 'Delete',
+                        );
+                        if (ok) await cubit.deleteProduct(product.id);
+                      }
+                    },
+                    itemBuilder: (_) => [
+                      const PopupMenuItem(value: 'edit', child: Text('Edit')),
+                      PopupMenuItem(
+                        value: 'toggle',
+                        child: Text(
+                          product.isAvailable
+                              ? 'Mark Out of Stock'
+                              : 'Mark Available',
+                        ),
+                      ),
+                      const PopupMenuItem(
+                        value: 'delete',
+                        child: Text('Delete'),
+                      ),
+                    ],
+                  ),
                 ],
               ),
           ],
@@ -985,95 +742,6 @@ class _ProductCard extends StatelessWidget {
 class _ShopDetailsTab extends StatelessWidget {
   const _ShopDetailsTab({required this.shop});
   final Shop shop;
-
-  List<Widget> _buildAnalyticsSection(
-    BuildContext context,
-    ProductListState state,
-    VeghamColors colors,
-  ) {
-    final lowStockCount = state.allProducts
-        .where((p) => p.isEffectivelyAvailable && p.quantity <= 5)
-        .length;
-    final healthyCount = (state.availableCount - lowStockCount).clamp(0, 99999);
-
-    final categoryCounts = <String, int>{};
-    for (final p in state.allProducts) {
-      if (p.category.isEmpty) continue;
-      categoryCounts[p.category] = (categoryCounts[p.category] ?? 0) + 1;
-    }
-    final categoryEntries = categoryCounts.entries
-        .map((e) => BarEntry(label: e.key, value: e.value))
-        .toList()
-      ..sort((a, b) => b.value.compareTo(a.value));
-
-    return [
-      VeghamDonutChart(
-        title: 'Stock Availability',
-        centerLabel: '${state.totalCount}',
-        segments: [
-          DonutSegment(
-            label: 'In Stock',
-            value: healthyCount,
-            color: colors.success,
-          ),
-          DonutSegment(
-            label: 'Low Stock (≤5)',
-            value: lowStockCount,
-            color: colors.warning,
-          ),
-          DonutSegment(
-            label: 'Out of Stock',
-            value: state.outOfStockCount,
-            color: colors.error,
-          ),
-        ],
-      ),
-      const SizedBox(height: 14),
-      CategoryBarChart(
-        title: 'Products by Category',
-        entries: categoryEntries,
-      ),
-      const SizedBox(height: 14),
-      if (getIt.isRegistered<RemotePortalStore>())
-        FutureBuilder<OwnerAnalyticsData>(
-          future: getIt<RemotePortalStore>().getOwnerAnalytics(),
-          builder: (context, snapshot) {
-            final analytics = snapshot.data;
-            if (analytics == null) {
-              return const SizedBox.shrink();
-            }
-            return Column(
-              children: [
-                CashflowTrendCard(points: analytics.cashflow),
-                const SizedBox(height: 14),
-                VeghamDonutChart(
-                  title: 'Payment Types',
-                  centerLabel:
-                      '${analytics.upiCount + analytics.cardCount + analytics.cashCount}',
-                  segments: [
-                    DonutSegment(
-                      label: 'UPI',
-                      value: analytics.upiCount,
-                      color: AppColors.forest,
-                    ),
-                    DonutSegment(
-                      label: 'Card',
-                      value: analytics.cardCount,
-                      color: colors.success,
-                    ),
-                    DonutSegment(
-                      label: 'Cash',
-                      value: analytics.cashCount,
-                      color: AppColors.primary,
-                    ),
-                  ],
-                ),
-              ],
-            );
-          },
-        ),
-    ];
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -1108,11 +776,16 @@ class _ShopDetailsTab extends StatelessWidget {
                           child: FilledButton.icon(
                             style: FilledButton.styleFrom(
                               minimumSize: const Size(0, 36),
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 12),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                              ),
                             ),
-                            onPressed: () => _pickAndUpdateShopPhoto(context, shop),
-                            icon: const Icon(Icons.camera_alt_outlined, size: 16),
+                            onPressed: () =>
+                                _pickAndUpdateShopPhoto(context, shop),
+                            icon: const Icon(
+                              Icons.camera_alt_outlined,
+                              size: 16,
+                            ),
                             label: const Text('Edit'),
                           ),
                         ),
@@ -1185,15 +858,13 @@ Future<void> _pickAndUpdateShopPhoto(BuildContext context, Shop shop) async {
       localImagePath: file.path,
     );
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Shop photo updated')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Shop photo updated')));
     }
   } catch (e) {
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.toString())),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(e.toString())));
     }
   }
 }
@@ -1211,131 +882,43 @@ class _ShopPhotoImage extends StatelessWidget {
   final double height;
   final double radius;
 
-  List<Widget> _buildAnalyticsSection(
-    BuildContext context,
-    ProductListState state,
-    VeghamColors colors,
-  ) {
-    final lowStockCount = state.allProducts
-        .where((p) => p.isEffectivelyAvailable && p.quantity <= 5)
-        .length;
-    final healthyCount = (state.availableCount - lowStockCount).clamp(0, 99999);
-
-    final categoryCounts = <String, int>{};
-    for (final p in state.allProducts) {
-      if (p.category.isEmpty) continue;
-      categoryCounts[p.category] = (categoryCounts[p.category] ?? 0) + 1;
-    }
-    final categoryEntries = categoryCounts.entries
-        .map((e) => BarEntry(label: e.key, value: e.value))
-        .toList()
-      ..sort((a, b) => b.value.compareTo(a.value));
-
-    return [
-      VeghamDonutChart(
-        title: 'Stock Availability',
-        centerLabel: '${state.totalCount}',
-        segments: [
-          DonutSegment(
-            label: 'In Stock',
-            value: healthyCount,
-            color: colors.success,
-          ),
-          DonutSegment(
-            label: 'Low Stock (≤5)',
-            value: lowStockCount,
-            color: colors.warning,
-          ),
-          DonutSegment(
-            label: 'Out of Stock',
-            value: state.outOfStockCount,
-            color: colors.error,
-          ),
-        ],
-      ),
-      const SizedBox(height: 14),
-      CategoryBarChart(
-        title: 'Products by Category',
-        entries: categoryEntries,
-      ),
-      const SizedBox(height: 14),
-      if (getIt.isRegistered<RemotePortalStore>())
-        FutureBuilder<OwnerAnalyticsData>(
-          future: getIt<RemotePortalStore>().getOwnerAnalytics(),
-          builder: (context, snapshot) {
-            final analytics = snapshot.data;
-            if (analytics == null) {
-              return const SizedBox.shrink();
-            }
-            return Column(
-              children: [
-                CashflowTrendCard(points: analytics.cashflow),
-                const SizedBox(height: 14),
-                VeghamDonutChart(
-                  title: 'Payment Types',
-                  centerLabel:
-                      '${analytics.upiCount + analytics.cardCount + analytics.cashCount}',
-                  segments: [
-                    DonutSegment(
-                      label: 'UPI',
-                      value: analytics.upiCount,
-                      color: AppColors.forest,
-                    ),
-                    DonutSegment(
-                      label: 'Card',
-                      value: analytics.cardCount,
-                      color: colors.success,
-                    ),
-                    DonutSegment(
-                      label: 'Cash',
-                      value: analytics.cashCount,
-                      color: AppColors.primary,
-                    ),
-                  ],
-                ),
-              ],
-            );
-          },
-        ),
-    ];
-  }
-
   @override
   Widget build(BuildContext context) {
     final colors = context.veghamColors;
     Widget fallback() => Container(
-          width: width,
-          height: height,
-          color: colors.outline.withValues(alpha: 0.35),
-          child: const Icon(Icons.storefront_outlined),
-        );
+      width: width,
+      height: height,
+      color: colors.outline.withValues(alpha: 0.35),
+      child: const Icon(Icons.storefront_outlined),
+    );
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(radius),
       child: photoPath == null
           ? fallback()
           : (photoPath!.startsWith('http')
-              ? Image.network(
-                  photoPath!,
-                  headers: getIt.isRegistered<RemotePortalStore>() &&
-                          getIt<RemotePortalStore>().accessToken != null
-                      ? {
-                          'Authorization':
-                              'Bearer ${getIt<RemotePortalStore>().accessToken}',
-                        }
-                      : null,
-                  width: width,
-                  height: height,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) => fallback(),
-                )
-              : Image.file(
-                  File(photoPath!),
-                  width: width,
-                  height: height,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) => fallback(),
-                )),
+                ? Image.network(
+                    photoPath!,
+                    headers:
+                        getIt.isRegistered<RemotePortalStore>() &&
+                            getIt<RemotePortalStore>().accessToken != null
+                        ? {
+                            'Authorization':
+                                'Bearer ${getIt<RemotePortalStore>().accessToken}',
+                          }
+                        : null,
+                    width: width,
+                    height: height,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => fallback(),
+                  )
+                : Image.file(
+                    File(photoPath!),
+                    width: width,
+                    height: height,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => fallback(),
+                  )),
     );
   }
 }
@@ -1345,95 +928,6 @@ class _DetailRow extends StatelessWidget {
   final String label;
   final String value;
   final Color mutedColor;
-
-  List<Widget> _buildAnalyticsSection(
-    BuildContext context,
-    ProductListState state,
-    VeghamColors colors,
-  ) {
-    final lowStockCount = state.allProducts
-        .where((p) => p.isEffectivelyAvailable && p.quantity <= 5)
-        .length;
-    final healthyCount = (state.availableCount - lowStockCount).clamp(0, 99999);
-
-    final categoryCounts = <String, int>{};
-    for (final p in state.allProducts) {
-      if (p.category.isEmpty) continue;
-      categoryCounts[p.category] = (categoryCounts[p.category] ?? 0) + 1;
-    }
-    final categoryEntries = categoryCounts.entries
-        .map((e) => BarEntry(label: e.key, value: e.value))
-        .toList()
-      ..sort((a, b) => b.value.compareTo(a.value));
-
-    return [
-      VeghamDonutChart(
-        title: 'Stock Availability',
-        centerLabel: '${state.totalCount}',
-        segments: [
-          DonutSegment(
-            label: 'In Stock',
-            value: healthyCount,
-            color: colors.success,
-          ),
-          DonutSegment(
-            label: 'Low Stock (≤5)',
-            value: lowStockCount,
-            color: colors.warning,
-          ),
-          DonutSegment(
-            label: 'Out of Stock',
-            value: state.outOfStockCount,
-            color: colors.error,
-          ),
-        ],
-      ),
-      const SizedBox(height: 14),
-      CategoryBarChart(
-        title: 'Products by Category',
-        entries: categoryEntries,
-      ),
-      const SizedBox(height: 14),
-      if (getIt.isRegistered<RemotePortalStore>())
-        FutureBuilder<OwnerAnalyticsData>(
-          future: getIt<RemotePortalStore>().getOwnerAnalytics(),
-          builder: (context, snapshot) {
-            final analytics = snapshot.data;
-            if (analytics == null) {
-              return const SizedBox.shrink();
-            }
-            return Column(
-              children: [
-                CashflowTrendCard(points: analytics.cashflow),
-                const SizedBox(height: 14),
-                VeghamDonutChart(
-                  title: 'Payment Types',
-                  centerLabel:
-                      '${analytics.upiCount + analytics.cardCount + analytics.cashCount}',
-                  segments: [
-                    DonutSegment(
-                      label: 'UPI',
-                      value: analytics.upiCount,
-                      color: AppColors.forest,
-                    ),
-                    DonutSegment(
-                      label: 'Card',
-                      value: analytics.cardCount,
-                      color: colors.success,
-                    ),
-                    DonutSegment(
-                      label: 'Cash',
-                      value: analytics.cashCount,
-                      color: AppColors.primary,
-                    ),
-                  ],
-                ),
-              ],
-            );
-          },
-        ),
-    ];
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -1465,95 +959,6 @@ class _ProfileTab extends StatelessWidget {
   const _ProfileTab({required this.user, required this.shop});
   final AuthUser user;
   final Shop shop;
-
-  List<Widget> _buildAnalyticsSection(
-    BuildContext context,
-    ProductListState state,
-    VeghamColors colors,
-  ) {
-    final lowStockCount = state.allProducts
-        .where((p) => p.isEffectivelyAvailable && p.quantity <= 5)
-        .length;
-    final healthyCount = (state.availableCount - lowStockCount).clamp(0, 99999);
-
-    final categoryCounts = <String, int>{};
-    for (final p in state.allProducts) {
-      if (p.category.isEmpty) continue;
-      categoryCounts[p.category] = (categoryCounts[p.category] ?? 0) + 1;
-    }
-    final categoryEntries = categoryCounts.entries
-        .map((e) => BarEntry(label: e.key, value: e.value))
-        .toList()
-      ..sort((a, b) => b.value.compareTo(a.value));
-
-    return [
-      VeghamDonutChart(
-        title: 'Stock Availability',
-        centerLabel: '${state.totalCount}',
-        segments: [
-          DonutSegment(
-            label: 'In Stock',
-            value: healthyCount,
-            color: colors.success,
-          ),
-          DonutSegment(
-            label: 'Low Stock (≤5)',
-            value: lowStockCount,
-            color: colors.warning,
-          ),
-          DonutSegment(
-            label: 'Out of Stock',
-            value: state.outOfStockCount,
-            color: colors.error,
-          ),
-        ],
-      ),
-      const SizedBox(height: 14),
-      CategoryBarChart(
-        title: 'Products by Category',
-        entries: categoryEntries,
-      ),
-      const SizedBox(height: 14),
-      if (getIt.isRegistered<RemotePortalStore>())
-        FutureBuilder<OwnerAnalyticsData>(
-          future: getIt<RemotePortalStore>().getOwnerAnalytics(),
-          builder: (context, snapshot) {
-            final analytics = snapshot.data;
-            if (analytics == null) {
-              return const SizedBox.shrink();
-            }
-            return Column(
-              children: [
-                CashflowTrendCard(points: analytics.cashflow),
-                const SizedBox(height: 14),
-                VeghamDonutChart(
-                  title: 'Payment Types',
-                  centerLabel:
-                      '${analytics.upiCount + analytics.cardCount + analytics.cashCount}',
-                  segments: [
-                    DonutSegment(
-                      label: 'UPI',
-                      value: analytics.upiCount,
-                      color: AppColors.forest,
-                    ),
-                    DonutSegment(
-                      label: 'Card',
-                      value: analytics.cardCount,
-                      color: colors.success,
-                    ),
-                    DonutSegment(
-                      label: 'Cash',
-                      value: analytics.cashCount,
-                      color: AppColors.primary,
-                    ),
-                  ],
-                ),
-              ],
-            );
-          },
-        ),
-    ];
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -1609,30 +1014,39 @@ class _ProfileTab extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              user.name,
-                              style: const TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.w800,
-                              ),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    user.name,
+                                    style: const TextStyle(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                ),
+                                StatusChip(
+                                  label: 'Shop: ${shop.status.label}',
+                                  tone: StatusTone.success,
+                                ),
+                              ],
                             ),
                             const SizedBox(height: 4),
-                            Text(user.email,
-                                style: TextStyle(color: colors.muted)),
+                            Text(
+                              user.email,
+                              style: TextStyle(color: colors.muted),
+                            ),
                             if (user.mobile.isNotEmpty) ...[
                               const SizedBox(height: 2),
-                              Text(user.mobile,
-                                  style: TextStyle(color: colors.muted)),
+                              Text(
+                                user.mobile,
+                                style: TextStyle(color: colors.muted),
+                              ),
                             ],
                           ],
                         ),
                       ),
                     ],
-                  ),
-                  const SizedBox(height: 14),
-                  StatusChip(
-                    label: 'Shop: ${shop.status.label}',
-                    tone: StatusTone.success,
                   ),
                 ],
               ),

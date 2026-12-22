@@ -47,6 +47,7 @@ class Shop extends Equatable {
     required this.mobile,
     required this.email,
     required this.category,
+    this.categoryId,
     required this.address,
     required this.zone,
     required this.status,
@@ -65,6 +66,7 @@ class Shop extends Equatable {
   final String mobile;
   final String email;
   final String category;
+  final String? categoryId;
   final String address;
   final DeliveryZone zone;
   final ShopStatus status;
@@ -139,6 +141,7 @@ class RegistrationRequest {
     required this.password,
     required this.shopName,
     required this.category,
+    this.categoryId,
     required this.address,
     required this.zone,
     this.photoPath,
@@ -153,6 +156,7 @@ class RegistrationRequest {
   final String password;
   final String shopName;
   final String category;
+  final String? categoryId;
   final String address;
   final DeliveryZone zone;
   final String? photoPath;

@@ -77,6 +77,7 @@ class RemotePortalStore
   static const _refreshTokenKey = 'vegham_refresh_token';
 
   final Dio _dio;
+  Dio get dio => _dio;
   final FlutterSecureStorage _storage;
   String? _accessToken;
   String? get accessToken => _accessToken;
@@ -143,6 +144,9 @@ class RemotePortalStore
     final categoryName = rawCategory is Map<String, dynamic>
         ? (rawCategory['name'] ?? '').toString()
         : (rawCategory ?? m['category_name'] ?? '').toString();
+    final categoryId = rawCategory is Map<String, dynamic>
+        ? rawCategory['id']?.toString()
+        : m['category_id']?.toString();
     final rawOwner = m['owner'];
     final ownerName = (m['owner_name'] ??
             (rawOwner is Map<String, dynamic> ? rawOwner['name'] : null) ??
@@ -168,6 +172,7 @@ class RemotePortalStore
       mobile: mobile,
       email: email,
       category: categoryName,
+      categoryId: categoryId,
       address: (m['address'] ?? '').toString(),
       zone: DeliveryZone.fromNumber(zoneVal),
       status: (() {
@@ -201,6 +206,9 @@ class RemotePortalStore
     final categoryName = rawCategory is Map<String, dynamic>
         ? (rawCategory['name'] ?? '').toString()
         : (rawCategory ?? m['category_name'] ?? '').toString();
+    final categoryId = rawCategory is Map<String, dynamic>
+        ? rawCategory['id']?.toString()
+        : m['category_id']?.toString();
     final sellingPaise = (m['selling_price_minor'] as num?)?.toInt() ??
         (m['selling_price_paise'] as num?)?.toInt() ??
         (m['selling_price'] as num?)?.toInt() ??
@@ -583,11 +591,14 @@ class RemotePortalStore
   // --- ProductRepository ---
 
   @override
-  Future<List<String>> getProductCategories() async {
+  Future<List<String>> getProductCategories({String? parentId}) async {
     try {
       final res = await _dio.get<Map<String, dynamic>>(
-        '/catalog',
-        queryParameters: {'kind': 'product'},
+        ApiEndpoints.catalog,
+        queryParameters: {
+          'kind': 'product',
+          if (parentId != null && parentId.isNotEmpty) 'parent_id': parentId,
+        },
       );
       final data = res.data?['data'];
       final List<dynamic> list = data is Map<String, dynamic>

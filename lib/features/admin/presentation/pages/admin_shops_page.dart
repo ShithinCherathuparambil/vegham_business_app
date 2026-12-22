@@ -7,6 +7,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/vegham_widgets.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../../shop/domain/shop_entities.dart';
+import 'admin_catalog_page.dart';
 
 class AdminShopsPage extends StatelessWidget {
   const AdminShopsPage({super.key});
@@ -48,6 +49,19 @@ class AdminShopsPage extends StatelessWidget {
                       ),
                     ],
                   ),
+                ),
+                const SizedBox(height: 8),
+                ListTile(
+                  leading: const Icon(Icons.category_outlined),
+                  title: const Text('Categories & Zones'),
+                  onTap: () {
+                    Navigator.of(context).pop();
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const AdminCatalogPage(),
+                      ),
+                    );
+                  },
                 ),
                 const Spacer(),
                 Padding(

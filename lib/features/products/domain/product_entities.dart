@@ -117,8 +117,25 @@ class ProductMetrics extends Equatable {
   List<Object?> get props => [totalCount, availableCount, outOfStockCount];
 }
 
+class CategoryItem extends Equatable {
+  const CategoryItem({
+    required this.id,
+    required this.name,
+    this.parentId,
+    this.parentName,
+  });
+
+  final String id;
+  final String name;
+  final String? parentId;
+  final String? parentName;
+
+  @override
+  List<Object?> get props => [id, name, parentId, parentName];
+}
+
 abstract interface class ProductRepository {
-  Future<List<String>> getProductCategories();
+  Future<List<String>> getProductCategories({String? parentId});
   Future<List<Product>> getProducts({
     required String shopId,
     String? query,

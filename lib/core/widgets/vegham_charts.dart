@@ -185,75 +185,80 @@ class CategoryBarChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.veghamColors;
-    final maxVal = entries.fold<int>(
-      1,
-      (m, e) => e.value > m ? e.value : m,
-    );
+    final maxVal = entries.fold<int>(1, (m, e) => e.value > m ? e.value : m);
 
     return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              title,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 12),
-            if (entries.isEmpty)
+      child: SizedBox(
+        width: double.infinity,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
               Text(
-                'No category data yet.',
-                style: TextStyle(fontSize: 13, color: colors.muted),
-              )
-            else
-              ...entries.map((e) {
-                final ratio = (e.value / maxVal).clamp(0.0, 1.0);
-                return Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 6),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Expanded(
-                            child: Text(
-                              e.label,
-                              style: const TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
+                title,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 12),
+              if (entries.isEmpty)
+                Text(
+                  'No category data yet.',
+                  style: TextStyle(fontSize: 13, color: colors.muted),
+                )
+              else
+                ...entries.map((e) {
+                  final ratio = (e.value / maxVal).clamp(0.0, 1.0);
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                e.label,
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                                overflow: TextOverflow.ellipsis,
                               ),
-                              overflow: TextOverflow.ellipsis,
                             ),
-                          ),
-                          Text(
-                            '${e.value}',
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                              color: colors.muted,
+                            Text(
+                              '${e.value}',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                                color: colors.muted,
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 6),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(999),
-                        child: LinearProgressIndicator(
-                          value: ratio,
-                          minHeight: 8,
-                          backgroundColor: colors.outline.withValues(alpha: 0.4),
-                          valueColor: const AlwaysStoppedAnimation<Color>(
-                            AppColors.forest,
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(999),
+                          child: LinearProgressIndicator(
+                            value: ratio,
+                            minHeight: 8,
+                            backgroundColor: colors.outline.withValues(
+                              alpha: 0.4,
+                            ),
+                            valueColor: const AlwaysStoppedAnimation<Color>(
+                              AppColors.forest,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                );
-              }),
-          ],
+                      ],
+                    ),
+                  );
+                }),
+            ],
+          ),
         ),
       ),
     );
@@ -353,8 +358,10 @@ class CashflowTrendCard extends StatelessWidget {
                             const SizedBox(height: 6),
                             Text(
                               p.day,
-                              style:
-                                  TextStyle(fontSize: 11, color: colors.muted),
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: colors.muted,
+                              ),
                             ),
                           ],
                         ),

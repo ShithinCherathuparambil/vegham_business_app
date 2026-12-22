@@ -4,19 +4,16 @@ import '../theme/app_colors.dart';
 
 /// Text wordmark for Vegham Business.
 class VeghamWordmark extends StatelessWidget {
-  const VeghamWordmark({
-    super.key,
-    this.light = false,
-    this.fontSize = 22,
-  });
+  const VeghamWordmark({super.key, this.light = false, this.fontSize = 22});
 
   final bool light;
   final double fontSize;
 
   @override
   Widget build(BuildContext context) {
-    final textColor =
-        light ? AppColors.onSurfaceDark : Theme.of(context).colorScheme.onSurface;
+    final textColor = light
+        ? AppColors.onSurfaceDark
+        : Theme.of(context).colorScheme.onSurface;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -70,26 +67,15 @@ class StatusChip extends StatelessWidget {
     };
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
       decoration: BoxDecoration(
         color: fg.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(999),
         border: Border.all(color: fg.withValues(alpha: 0.35)),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon ?? defaultIcon, size: 14, color: fg),
-          const SizedBox(width: 6),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: fg,
-            ),
-          ),
-        ],
+      child: Text(
+        label,
+        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: fg),
       ),
     );
   }
@@ -121,10 +107,7 @@ class MetricTile extends StatelessWidget {
           children: [
             Row(
               children: [
-                if (icon != null) ...[
-                  icon!,
-                  const SizedBox(width: 8),
-                ],
+                if (icon != null) ...[icon!, const SizedBox(width: 8)],
                 Expanded(
                   child: Text(
                     label,
@@ -227,10 +210,7 @@ class EmptyState extends StatelessWidget {
             ),
             if (actionLabel != null && onAction != null) ...[
               const SizedBox(height: 16),
-              FilledButton(
-                onPressed: onAction,
-                child: Text(actionLabel!),
-              ),
+              FilledButton(onPressed: onAction, child: Text(actionLabel!)),
             ],
           ],
         ),
@@ -241,11 +221,7 @@ class EmptyState extends StatelessWidget {
 
 /// Error state with retry callback.
 class ErrorState extends StatelessWidget {
-  const ErrorState({
-    super.key,
-    required this.message,
-    required this.onRetry,
-  });
+  const ErrorState({super.key, required this.message, required this.onRetry});
 
   final String message;
   final VoidCallback onRetry;
@@ -301,8 +277,10 @@ Future<bool> showConfirmActionSheet(
             children: [
               Text(
                 title,
-                style:
-                    const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
               const SizedBox(height: 8),
               Text(

@@ -108,7 +108,27 @@ class ProductListCubit extends Cubit<ProductListState> {
     );
   }
 
-  void setQuery(String query) => emit(state.copyWith(query: query));
+  Future<void> _fetchFiltered() async {
+    final shopId = _shopId;
+    if (shopId == null) return;
+    emit(state.copyWith(isLoading: true, clearError: true));
+    try {
+      final items = await _repository.getProducts(
+        shopId: shopId,
+        query: state.query,
+        category: state.selectedCategory,
+        availableOnly: state.availableOnly,
+      );
+      emit(state.copyWith(isLoading: false, allProducts: items));
+    } catch (e) {
+      emit(state.copyWith(isLoading: false, errorMessage: e.toString()));
+    }
+  }
+
+  void setQuery(String query) {
+    emit(state.copyWith(query: query));
+    _fetchFiltered();
+  }
 
   void setCategory(String? category) {
     if (category == null) {
@@ -116,6 +136,7 @@ class ProductListCubit extends Cubit<ProductListState> {
     } else {
       emit(state.copyWith(selectedCategory: category, clearAvailableOnly: true));
     }
+    _fetchFiltered();
   }
 
   void setAvailabilityFilter(bool? availableOnly) {
@@ -124,6 +145,7 @@ class ProductListCubit extends Cubit<ProductListState> {
     } else {
       emit(state.copyWith(availableOnly: availableOnly, clearCategory: true));
     }
+    _fetchFiltered();
   }
 
   void clearFilters() {
@@ -132,6 +154,7 @@ class ProductListCubit extends Cubit<ProductListState> {
       clearCategory: true,
       clearAvailableOnly: true,
     ));
+    _fetchFiltered();
   }
 
   Future<void> toggleAvailability(Product product) async {

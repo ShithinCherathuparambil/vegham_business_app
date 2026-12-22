@@ -477,7 +477,7 @@ class LocalPortalStore
   // --- ProductRepository ---
 
   @override
-  Future<List<String>> getProductCategories() async {
+  Future<List<String>> getProductCategories({String? parentId}) async {
     return const [
       'Fresh Produce',
       'Dairy & Bakery',

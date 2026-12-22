@@ -1,0 +1,4 @@
+{
+    "flutterConfig.architecture": "Clean Architecture (Feature-First)",
+    "flutterConfig.stateManagement": "BLoC"
+}

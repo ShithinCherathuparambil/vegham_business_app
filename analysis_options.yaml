@@ -1,0 +1,44 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
+
+linter:
+  rules:
+    # >>> Flutter Config lint rules
+    # Architecture: Clean Architecture (Feature-First)
+    # State Management: BLoC
+
+    # Shared Flutter best practices
+    always_declare_return_types: true
+    avoid_empty_else: true
+    avoid_unnecessary_containers: true
+    prefer_const_constructors: true
+    prefer_const_declarations: true
+    prefer_final_fields: true
+    prefer_final_locals: true
+    require_trailing_commas: true
+    sort_child_properties_last: true
+    use_key_in_widget_constructors: true
+
+    # Architecture rules
+    # Clean Architecture (Feature-First)
+    # Expected structure: lib/features/<feature>/{data,domain,presentation}/
+    # Keep domain layer free of Flutter imports; depend on abstractions, not implementations.
+    prefer_relative_imports: true
+    avoid_relative_lib_imports: true
+    depend_on_referenced_packages: true
+    implementation_imports: false
+    directives_ordering: true
+
+    # State management rules
+    # BLoC state management
+    # Keep events, states, and blocs in presentation/bloc/ (Clean) or viewmodels/ (MVVM).
+    # Recommended: add bloc_lint via custom_lint for stricter BLoC-specific checks.
+    avoid_print: true
+    cancel_subscriptions: true
+    close_sinks: true
+    # <<< Flutter Config lint rules

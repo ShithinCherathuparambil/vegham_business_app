@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'core/di/injection.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'core/theme/theme_cubit.dart';
 import 'features/auth/domain/auth_entities.dart';
 import 'features/auth/presentation/cubit/auth_cubit.dart';
 import 'features/shop/domain/shop_entities.dart';
@@ -40,26 +41,33 @@ class VeghamBusinessApp extends StatelessWidget {
         BlocProvider(
           create: (_) => ShopStatusCubit(getIt<ShopRepository>()),
         ),
+        BlocProvider(
+          create: (_) => ThemeCubit()..load(),
+        ),
       ],
       child: ScreenUtilInit(
         designSize: const Size(390, 844),
         minTextAdapt: true,
         splitScreenMode: true,
         builder: (context, child) {
-          return MaterialApp.router(
-            localizationsDelegates: const [
-              AppLocalizations.delegate,
-              GlobalMaterialLocalizations.delegate,
-              GlobalWidgetsLocalizations.delegate,
-              GlobalCupertinoLocalizations.delegate,
-            ],
-            supportedLocales: const [Locale('en', ''), Locale('es', '')],
-            theme: AppTheme.lightTheme,
-            darkTheme: AppTheme.darkTheme,
-            themeMode: ThemeMode.system,
-            routerConfig: appRouter,
-            title: 'Vegham Business',
-            debugShowCheckedModeBanner: false,
+          return BlocBuilder<ThemeCubit, ThemeMode>(
+            builder: (context, themeMode) {
+              return MaterialApp.router(
+                localizationsDelegates: const [
+                  AppLocalizations.delegate,
+                  GlobalMaterialLocalizations.delegate,
+                  GlobalWidgetsLocalizations.delegate,
+                  GlobalCupertinoLocalizations.delegate,
+                ],
+                supportedLocales: const [Locale('en', ''), Locale('es', '')],
+                theme: AppTheme.lightTheme,
+                darkTheme: AppTheme.darkTheme,
+                themeMode: themeMode,
+                routerConfig: appRouter,
+                title: 'Vegham Business',
+                debugShowCheckedModeBanner: false,
+              );
+            },
           );
         },
       ),

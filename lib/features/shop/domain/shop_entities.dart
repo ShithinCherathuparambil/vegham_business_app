@@ -50,6 +50,7 @@ class Shop extends Equatable {
     this.categoryId,
     required this.address,
     required this.zone,
+    this.zoneName,
     required this.status,
     this.photoPath,
     this.latitude,
@@ -69,7 +70,12 @@ class Shop extends Equatable {
   final String? categoryId;
   final String address;
   final DeliveryZone zone;
+  final String? zoneName;
   final ShopStatus status;
+
+  String get zoneDisplay => (zoneName != null && zoneName!.isNotEmpty)
+      ? 'Zone ${zone.number} • $zoneName'
+      : zone.label;
   final String? photoPath;
   final double? latitude;
   final double? longitude;

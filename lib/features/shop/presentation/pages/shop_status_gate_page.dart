@@ -142,7 +142,7 @@ class ShopStatusGatePage extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          '${shop.category} • ${shop.zone.label}',
+                          '${shop.category} • ${shop.zoneDisplay}',
                           style: TextStyle(fontSize: 14, color: colors.muted),
                         ),
                         const SizedBox(height: 16),

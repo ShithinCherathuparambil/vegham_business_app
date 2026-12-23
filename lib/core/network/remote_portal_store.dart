@@ -86,6 +86,7 @@ class RemotePortalStore
 
   final _shopController = StreamController<void>.broadcast();
   final _productController = StreamController<void>.broadcast();
+  final Map<int, String> _zoneNames = {};
 
   Future<bool> _tryRefresh() {
     return _refreshFlight ??= () async {
@@ -183,6 +184,7 @@ class RemotePortalStore
       categoryId: categoryId,
       address: (m['address'] ?? '').toString(),
       zone: DeliveryZone.fromNumber(zoneVal),
+      zoneName: (m['zone_name'] as String?) ?? _zoneNames[zoneVal],
       status: (() {
         final raw = (m['approval_status'] ?? m['status'] ?? 'pending')
             .toString();
@@ -373,7 +375,12 @@ class RemotePortalStore
           )
           .where((z) => z.name.isNotEmpty)
           .toList();
-      if (zones.isNotEmpty) return zones;
+      if (zones.isNotEmpty) {
+        for (final z in zones) {
+          _zoneNames[z.number] = z.name;
+        }
+        return zones;
+      }
     } catch (_) {
       // Fallback to DeliveryZone enum if /catalog?kind=zone is unavailable.
     }
@@ -385,6 +392,7 @@ class RemotePortalStore
   @override
   Future<Shop?> getMyShop(String ownerId) async {
     try {
+      if (_zoneNames.isEmpty) await getZones();
       final res = await _dio.get<Map<String, dynamic>>(ApiEndpoints.ownerShop);
       final data = res.data?['data'] as Map<String, dynamic>?;
       return data == null ? null : _shopFromJson(data);
@@ -420,6 +428,7 @@ class RemotePortalStore
     int limit = 15,
   }) async {
     try {
+      if (_zoneNames.isEmpty) await getZones();
       final res = await _dio.get<Map<String, dynamic>>(
         ApiEndpoints.adminShops,
         queryParameters: {

@@ -11,6 +11,7 @@ import '../../../../core/extensions/svg_icon_extensions.dart';
 import '../../../../core/formatters/money_formatter.dart';
 import '../../../../core/network/remote_portal_store.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/theme_cubit.dart';
 import '../../../../core/widgets/vegham_charts.dart';
 import '../../../../core/widgets/vegham_widgets.dart';
 import '../../../auth/domain/auth_entities.dart';
@@ -299,7 +300,7 @@ class _OverviewTab extends StatelessWidget {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            '${shop.category} • ${shop.zone.label}',
+                            '${shop.category} • ${shop.zoneDisplay}',
                             style: const TextStyle(
                               fontSize: 13,
                               color: AppColors.mutedDark,
@@ -816,7 +817,7 @@ class _ShopDetailsTab extends StatelessWidget {
                   _DetailRow('Mobile', shop.mobile, colors.muted),
                   _DetailRow('Email', shop.email, colors.muted),
                   _DetailRow('Category', shop.category, colors.muted),
-                  _DetailRow('Delivery Zone', shop.zone.label, colors.muted),
+                  _DetailRow('Delivery Zone', shop.zoneDisplay, colors.muted),
                   _DetailRow('Address', shop.address, colors.muted),
                   if (shop.latitude != null && shop.longitude != null)
                     _DetailRow(
@@ -1065,6 +1066,41 @@ class _ProfileTab extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           const Text(
+            'Appearance',
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 10),
+          BlocBuilder<ThemeCubit, ThemeMode>(
+            builder: (context, mode) {
+              return SegmentedButton<ThemeMode>(
+                segments: const [
+                  ButtonSegment(
+                    value: ThemeMode.light,
+                    label: Text('Light'),
+                    icon: Icon(Icons.light_mode_outlined),
+                  ),
+                  ButtonSegment(
+                    value: ThemeMode.dark,
+                    label: Text('Dark'),
+                    icon: Icon(Icons.dark_mode_outlined),
+                  ),
+                  ButtonSegment(
+                    value: ThemeMode.system,
+                    label: Text('Default'),
+                    icon: Icon(Icons.settings_suggest_outlined),
+                  ),
+                ],
+                selected: {mode},
+                onSelectionChanged: (s) {
+                  if (s.isNotEmpty) {
+                    context.read<ThemeCubit>().setTheme(s.first);
+                  }
+                },
+              );
+            },
+          ),
+          const SizedBox(height: 16),
+          const Text(
             'Shop Details',
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
           ),
@@ -1080,7 +1116,7 @@ class _ProfileTab extends StatelessWidget {
                   _DetailRow('Mobile', shop.mobile, colors.muted),
                   _DetailRow('Email', shop.email, colors.muted),
                   _DetailRow('Category', shop.category, colors.muted),
-                  _DetailRow('Delivery Zone', shop.zone.label, colors.muted),
+                  _DetailRow('Delivery Zone', shop.zoneDisplay, colors.muted),
                   _DetailRow('Address', shop.address, colors.muted),
                   if (shop.latitude != null && shop.longitude != null)
                     _DetailRow(

@@ -453,7 +453,7 @@ class _AdminShopCard extends StatelessWidget {
                     [
                       if (shop.ownerName.isNotEmpty) shop.ownerName,
                       if (shop.mobile.isNotEmpty) shop.mobile,
-                      shop.zone.label,
+                      shop.zoneDisplay,
                     ].join(' • '),
                     style: TextStyle(fontSize: 13, color: colors.muted),
                   ),

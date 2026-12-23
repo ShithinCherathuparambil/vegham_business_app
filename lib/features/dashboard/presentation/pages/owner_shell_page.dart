@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
@@ -33,6 +34,7 @@ class OwnerShellPage extends StatefulWidget {
 
 class _OwnerShellPageState extends State<OwnerShellPage> {
   final _tabIndex = ValueNotifier<int>(0);
+  DateTime? _lastBackPress;
   late final Future<OwnerAnalyticsData>? _analyticsFuture =
       getIt.isRegistered<RemotePortalStore>()
       ? getIt<RemotePortalStore>().getOwnerAnalytics()
@@ -106,7 +108,32 @@ class _OwnerShellPageState extends State<OwnerShellPage> {
           return LayoutBuilder(
             builder: (context, constraints) {
               final isWide = constraints.maxWidth >= 768;
-              return Scaffold(
+              return PopScope(
+                canPop: false,
+                onPopInvokedWithResult: (didPop, _) {
+                  if (didPop) return;
+                  if (currentIndex != 0) {
+                    _tabIndex.value = 0;
+                    return;
+                  }
+                  final now = DateTime.now();
+                  if (_lastBackPress != null &&
+                      now.difference(_lastBackPress!) <
+                          const Duration(seconds: 2)) {
+                    SystemNavigator.pop();
+                    return;
+                  }
+                  _lastBackPress = now;
+                  ScaffoldMessenger.of(context)
+                    ..hideCurrentSnackBar()
+                    ..showSnackBar(
+                      const SnackBar(
+                        content: Text('Press back again to exit'),
+                        duration: Duration(seconds: 2),
+                      ),
+                    );
+                },
+                child: Scaffold(
                 body: isWide
                     ? Row(
                         children: [
@@ -144,6 +171,7 @@ class _OwnerShellPageState extends State<OwnerShellPage> {
                             )
                             .toList(),
                       ),
+              ),
               );
             },
           );
